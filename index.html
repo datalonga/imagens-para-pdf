@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to PDF</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* ========== MD3 Design Tokens ========== */
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-secondary: #625B71;
+            --md-sys-color-on-secondary: #FFFFFF;
+            --md-sys-color-secondary-container: #E8DEF8;
+            --md-sys-color-on-secondary-container: #1D192B;
+            --md-sys-color-tertiary: #7D5260;
+            --md-sys-color-on-tertiary: #FFFFFF;
+            --md-sys-color-tertiary-container: #FFD8E4;
+            --md-sys-color-on-tertiary-container: #31111D;
+            --md-sys-color-error: #B3261E;
+            --md-sys-color-on-error: #FFFFFF;
+            --md-sys-color-error-container: #F9DEDC;
+            --md-sys-color-on-error-container: #410E0B;
+            --md-sys-color-surface: #FFFBFE;
+            --md-sys-color-on-surface: #1C1B1F;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-surface-container-lowest: #FFFFFF;
+            --md-sys-color-surface-container-low: #F7F2FA;
+            --md-sys-color-surface-container: #F3EDF7;
+            --md-sys-color-surface-container-high: #ECE6F0;
+            --md-sys-color-surface-container-highest: #E6E0E9;
+            --md-sys-color-inverse-surface: #313033;
+            --md-sys-color-inverse-on-surface: #F4EFF4;
+            --md-sys-color-outline: #79747E;
+            --md-sys-color-outline-variant: #CAC4D0;
+            --md-sys-color-shadow: #000000;
+            --md-sys-color-scrim: #000000;
+
+            --md-sys-shape-corner-full: 9999px;
+            --md-sys-shape-corner-xl: 28px;
+            --md-sys-shape-corner-lg: 16px;
+            --md-sys-shape-corner-md: 12px;
+            --md-sys-shape-corner-sm: 8px;
+            --md-sys-shape-corner-xs: 4px;
+            --md-sys-shape-corner-none: 0px;
+
+            --md-ref-typeface: 'Roboto', sans-serif;
+
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        [data-theme="dark"] {
+            --md-sys-color-primary: #D0BCFF;
+            --md-sys-color-on-primary: #381E72;
+            --md-sys-color-primary-container: #4F378B;
+            --md-sys-color-on-primary-container: #EADDFF;
+            --md-sys-color-secondary: #CCC2DC;
+            --md-sys-color-on-secondary: #332D41;
+            --md-sys-color-secondary-container: #4A4458;
+            --md-sys-color-on-secondary-container: #E8DEF8;
+            --md-sys-color-tertiary: #EFB8C8;
+            --md-sys-color-on-tertiary: #492532;
+            --md-sys-color-tertiary-container: #633B48;
+            --md-sys-color-on-tertiary-container: #FFD8E4;
+            --md-sys-color-error: #F2B8B5;
+            --md-sys-color-on-error: #601410;
+            --md-sys-color-error-container: #8C1D18;
+            --md-sys-color-on-error-container: #F9DEDC;
+            --md-sys-color-surface: #141218;
+            --md-sys-color-on-surface: #E6E0E9;
+            --md-sys-color-on-surface-variant: #CAC4D0;
+            --md-sys-color-surface-container-lowest: #0F0D13;
+            --md-sys-color-surface-container-low: #1D1B20;
+            --md-sys-color-surface-container: #211F26;
+            --md-sys-color-surface-container-high: #2B2930;
+            --md-sys-color-surface-container-highest: #36343B;
+            --md-sys-color-inverse-surface: #E6E0E9;
+            --md-sys-color-inverse-on-surface: #313033;
+            --md-sys-color-outline: #938F99;
+            --md-sys-color-outline-variant: #49454F;
+            --md-sys-color-shadow: #000000;
+            --md-sys-color-scrim: #000000;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--md-ref-typeface);
+            background: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .material-symbols-rounded {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            user-select: none;
+        }
+
+        .material-symbols-rounded.filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* ========== Top App Bar ========== */
+        .top-app-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--md-sys-color-surface);
+            padding: 4px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            transition: background-color 0.3s;
+        }
+
+        .top-app-bar .title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-app-bar h1 {
+            font-size: 22px;
+            font-weight: 400;
+            line-height: 28px;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .icon-btn {
+            width: 48px;
+            height: 48px;
+            border: none;
+            background: transparent;
+            border-radius: var(--md-sys-shape-corner-full);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: background-color 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(128, 128, 128, 0.08);
+        }
+
+        .icon-btn:active {
+            background: rgba(128, 128, 128, 0.12);
+        }
+
+        /* ========== Container ========== */
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px 100px;
+        }
+
+        /* ========== Upload Card ========== */
+        .upload-card {
+            background: var(--md-sys-color-surface-container-low);
+            border-radius: var(--md-sys-shape-corner-xl);
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 2px dashed var(--md-sys-color-outline-variant);
+            position: relative;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .upload-card:hover, .upload-card.drag-over {
+            border-color: var(--md-sys-color-primary);
+            background: var(--md-sys-color-surface-container);
+        }
+
+        .upload-card .upload-icon-wrap {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            background: var(--md-sys-color-primary-container);
+            border-radius: var(--md-sys-shape-corner-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-card .upload-icon-wrap .material-symbols-rounded {
+            font-size: 40px;
+            color: var(--md-sys-color-on-primary-container);
+        }
+
+        .upload-card h2 {
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .upload-card p {
+            font-size: 14px;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .upload-card input[type="file"] {
+            display: none;
+        }
+
+        /* ========== Settings Card ========== */
+        .settings-card {
+            background: var(--md-sys-color-surface-container-low);
+            border-radius: var(--md-sys-shape-corner-xl);
+            padding: 24px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .settings-card.visible {
+            display: block;
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .settings-header h2 {
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-header h2 .material-symbols-rounded {
+            color: var(--md-sys-color-primary);
+        }
+
+        .image-count-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            padding: 6px 16px;
+            border-radius: var(--md-sys-shape-corner-full);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .md3-field {
+            position: relative;
+        }
+
+        .md3-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-bottom: 8px;
+        }
+
+        .md3-select-wrap {
+            position: relative;
+        }
+
+        .md3-select-wrap select {
+            width: 100%;
+            padding: 14px 40px 14px 16px;
+            font-family: var(--md-ref-typeface);
+            font-size: 14px;
+            color: var(--md-sys-color-on-surface);
+            background: var(--md-sys-color-surface-container-highest);
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: var(--md-sys-shape-corner-xs);
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .md3-select-wrap select:focus {
+            border-color: var(--md-sys-color-primary);
+            border-width: 2px;
+            padding: 13px 39px 13px 15px;
+        }
+
+        .md3-select-wrap::after {
+            content: '▾';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--md-sys-color-on-surface-variant);
+            pointer-events: none;
+            font-size: 18px;
+        }
+
+        .md3-input {
+            width: 100%;
+            padding: 14px 16px;
+            font-family: var(--md-ref-typeface);
+            font-size: 14px;
+            color: var(--md-sys-color-on-surface);
+            background: var(--md-sys-color-surface-container-highest);
+            border: 1px solid var(--md-sys-color-outline);
+            border-radius: var(--md-sys-shape-corner-xs);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .md3-input:focus {
+            border-color: var(--md-sys-color-primary);
+            border-width: 2px;
+            padding: 13px 15px;
+        }
+
+        /* Segmented Button / Toggle Group */
+        .md3-segmented {
+            display: flex;
+            background: var(--md-sys-color-surface-container-highest);
+            border-radius: var(--md-sys-shape-corner-full);
+            overflow: hidden;
+            border: 1px solid var(--md-sys-color-outline);
+        }
+
+        .md3-segmented button {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background: transparent;
+            font-family: var(--md-ref-typeface);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .md3-segmented button.active {
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        .md3-segmented button:hover:not(.active) {
+            background: rgba(128, 128, 128, 0.08);
+        }
+
+        .md3-segmented button .material-symbols-rounded {
+            font-size: 18px;
+        }
+
+        /* Action Row */
+        .action-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--md-sys-color-outline-variant);
+        }
+
+        /* MD3 Buttons */
+        .md3-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 24px;
+            height: 40px;
+            border-radius: var(--md-sys-shape-corner-full);
+            font-family: var(--md-ref-typeface);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .md3-btn .material-symbols-rounded {
+            font-size: 18px;
+        }
+
+        .md3-btn-filled {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .md3-btn-filled:hover {
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            filter: brightness(1.08);
+        }
+
+        .md3-btn-filled:active {
+            box-shadow: none;
+        }
+
+        .md3-btn-tonal {
+            background: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        .md3-btn-tonal:hover {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            filter: brightness(0.97);
+        }
+
+        .md3-btn-outlined {
+            background: transparent;
+            color: var(--md-sys-color-primary);
+            border: 1px solid var(--md-sys-color-outline);
+        }
+
+        .md3-btn-outlined:hover {
+            background: rgba(103, 80, 164, 0.08);
+        }
+
+        .md3-btn-text {
+            background: transparent;
+            color: var(--md-sys-color-primary);
+            padding: 0 12px;
+        }
+
+        .md3-btn-text:hover {
+            background: rgba(103, 80, 164, 0.08);
+        }
+
+        .md3-btn-error-text {
+            background: transparent;
+            color: var(--md-sys-color-error);
+            padding: 0 12px;
+        }
+
+        .md3-btn-error-text:hover {
+            background: var(--md-sys-color-error-container);
+        }
+
+        .md3-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        /* ========== Preview Section ========== */
+        .preview-section {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .preview-section.visible {
+            display: block;
+        }
+
+        .preview-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .preview-section-header h2 {
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-section-header h2 .material-symbols-rounded {
+            color: var(--md-sys-color-primary);
+        }
+
+        .hint-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border-radius: var(--md-sys-shape-corner-sm);
+            font-size: 12px;
+            color: var(--md-sys-color-on-surface-variant);
+            background: var(--md-sys-color-surface-container);
+            border: 1px solid var(--md-sys-color-outline-variant);
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        /* Preview Item Card */
+        .preview-item {
+            position: relative;
+            background: var(--md-sys-color-surface-container-lowest);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-sys-shape-corner-md);
+            overflow: hidden;
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .preview-item:active {
+            cursor: grabbing;
+        }
+
+        .preview-item.dragging {
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+
+        .preview-item.drag-over-item {
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 0 2px var(--md-sys-color-primary);
+        }
+
+        .preview-item .thumb-wrap {
+            width: 100%;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            background: var(--md-sys-color-surface-container);
+        }
+
+        .preview-item .thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-item .item-body {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .item-chip {
+            min-width: 28px;
+            height: 28px;
+            border-radius: var(--md-sys-shape-corner-full);
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .item-name {
+            flex: 1;
+            font-size: 12px;
+            color: var(--md-sys-color-on-surface-variant);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+
+        .item-remove {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: var(--md-sys-shape-corner-full);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+
+        .item-remove:hover {
+            background: var(--md-sys-color-error-container);
+            color: var(--md-sys-color-error);
+        }
+
+        .item-remove .material-symbols-rounded {
+            font-size: 18px;
+        }
+
+        /* ========== Empty State ========== */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .empty-state .material-symbols-rounded {
+            font-size: 48px;
+            color: var(--md-sys-color-outline);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ========== Progress Dialog ========== */
+        .progress-dialog {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-dialog.active {
+            display: flex;
+        }
+
+        .progress-card {
+            background: var(--md-sys-color-surface-container-high);
+            border-radius: var(--md-sys-shape-corner-xl);
+            padding: 24px;
+            min-width: 340px;
+            max-width: 400px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .progress-card h3 {
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .progress-card h3 .material-symbols-rounded {
+            color: var(--md-sys-color-primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .md3-linear-progress {
+            width: 100%;
+            height: 4px;
+            background: var(--md-sys-color-surface-container-highest);
+            border-radius: var(--md-sys-shape-corner-full);
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .md3-linear-progress .fill {
+            height: 100%;
+            background: var(--md-sys-color-primary);
+            border-radius: var(--md-sys-shape-corner-full);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* ========== Snackbar ========== */
+        .snackbar {
+            position: fixed;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--md-sys-color-inverse-surface);
+            color: var(--md-sys-color-inverse-on-surface);
+            padding: 14px 16px;
+            border-radius: var(--md-sys-shape-corner-xs);
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 300;
+            transition: bottom 0.3s ease;
+            max-width: 90vw;
+        }
+
+        .snackbar.show {
+            bottom: 24px;
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 600px) {
+            .top-app-bar {
+                padding: 4px 8px;
+            }
+            .top-app-bar h1 {
+                font-size: 18px;
+            }
+            .page-container {
+                padding: 0 8px 80px;
+            }
+            .upload-card {
+                padding: 32px 16px;
+            }
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            .preview-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 8px;
+            }
+            .action-row {
+                flex-direction: column;
+            }
+            .action-row .md3-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--md-sys-color-outline-variant); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--md-sys-color-outline); }
+    </style>
+</head>
+<body>
+
+    <!-- Top App Bar -->
+    <header class="top-app-bar">
+        <div class="title-area">
+            <span class="material-symbols-rounded filled" style="color:var(--md-sys-color-primary);font-size:28px;">picture_as_pdf</span>
+            <h1>Image to PDF</h1>
+        </div>
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Alternar tema">
+            <span class="material-symbols-rounded" id="themeIcon">dark_mode</span>
+        </button>
+    </header>
+
+    <div class="page-container">
+
+        <!-- Upload Card -->
+        <div class="upload-card" id="uploadZone">
+            <div class="upload-icon-wrap">
+                <span class="material-symbols-rounded">add_photo_alternate</span>
+            </div>
+            <h2>Adicionar imagens</h2>
+            <p>Arraste e solte ou clique para selecionar</p>
+            <p style="margin-top:8px;font-size:12px;opacity:0.7;">PNG, JPG, WEBP, BMP — múltiplos arquivos</p>
+            <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <!-- Settings Card -->
+        <div class="settings-card" id="settingsCard">
+            <div class="settings-header">
+                <h2>
+                    <span class="material-symbols-rounded">settings</span>
+                    Configurações do PDF
+                </h2>
+                <span class="image-count-badge">
+                    <span class="material-symbols-rounded" style="font-size:18px;">collections</span>
+                    <span id="countDisplay">0</span> imagens
+                </span>
+            </div>
+
+            <div class="settings-grid">
+                <!-- Page Size -->
+                <div class="md3-field">
+                    <label>Tamanho da página</label>
+                    <div class="md3-select-wrap">
+                        <select id="pageSize">
+                            <option value="a4" selected>A4 — 210 × 297 mm</option>
+                            <option value="a3">A3 — 297 × 420 mm</option>
+                            <option value="a5">A5 — 148 × 210 mm</option>
+                            <option value="letter">Carta — 216 × 279 mm</option>
+                            <option value="legal">Ofício — 216 × 356 mm</option>
+                            <option value="tabloid">Tabloide — 279 × 432 mm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Orientation -->
+                <div class="md3-field">
+                    <label>Orientação</label>
+                    <div class="md3-segmented" id="orientToggle">
+                        <button class="active" data-orient="portrait" onclick="setOrientation('portrait', this)">
+                            <span class="material-symbols-rounded">crop_portrait</span>
+                            Retrato
+                        </button>
+                        <button data-orient="landscape" onclick="setOrientation('landscape', this)">
+                            <span class="material-symbols-rounded">crop_landscape</span>
+                            Paisagem
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Margin -->
+                <div class="md3-field">
+                    <label>Margem (mm)</label>
+                    <input type="number" class="md3-input" id="marginInput" value="0" min="0" max="100" step="1">
+                </div>
+
+                <!-- Fit Mode -->
+                <div class="md3-field">
+                    <label>Modo de ajuste</label>
+                    <div class="md3-select-wrap">
+                        <select id="fitMode">
+                            <option value="fit-page" selected>Ajustar à página</option>
+                            <option value="fit-width">Largura total</option>
+                            <option value="fit-height">Altura total</option>
+                            <option value="original">Tamanho original</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-row">
+                <button class="md3-btn md3-btn-error-text" onclick="clearAll()">
+                    <span class="material-symbols-rounded">delete_sweep</span>
+                    Limpar tudo
+                </button>
+                <button class="md3-btn md3-btn-filled" id="generateBtn" onclick="generatePDF()">
+                    <span class="material-symbols-rounded">download</span>
+                    Gerar PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section" id="previewSection">
+            <div class="preview-section-header">
+                <h2>
+                    <span class="material-symbols-rounded">grid_view</span>
+                    Pré-visualização
+                </h2>
+                <span class="hint-chip">
+                    <span class="material-symbols-rounded" style="font-size:14px;">open_with</span>
+                    Arraste para reordenar
+                </span>
+            </div>
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+    </div>
+
+    <!-- Progress Dialog -->
+    <div class="progress-dialog" id="progressDialog">
+        <div class="progress-card">
+            <h3>
+                <span class="material-symbols-rounded">progress_activity</span>
+                Gerando PDF
+            </h3>
+            <div class="md3-linear-progress">
+                <div class="fill" id="progressFill"></div>
+            </div>
+            <div class="progress-label" id="progressText">Preparando...</div>
+        </div>
+    </div>
+
+    <!-- Snackbar -->
+    <div class="snackbar" id="snackbar"></div>
+
+    <script>
+        // ========== Theme ==========
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeIcon').textContent = isDark ? 'dark_mode' : 'light_mode';
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
+        }
+
+        // Restore theme
+        (function() {
+            const saved = localStorage.getItem('theme');
+            if (saved) {
+                document.documentElement.setAttribute('data-theme', saved);
+                document.getElementById('themeIcon').textContent = saved === 'dark' ? 'light_mode' : 'dark_mode';
+            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').textContent = 'light_mode';
+            }
+        })();
+
+        // ========== State ==========
+        let images = [];
+        let orientation = 'portrait';
+        let dragSrcIndex = null;
+
+        // ========== DOM ==========
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const settingsCard = document.getElementById('settingsCard');
+        const previewSection = document.getElementById('previewSection');
+        const previewGrid = document.getElementById('previewGrid');
+        const countDisplay = document.getElementById('countDisplay');
+        const marginInput = document.getElementById('marginInput');
+        const fitModeSelect = document.getElementById('fitMode');
+        const pageSizeSelect = document.getElementById('pageSize');
+        const progressDialog = document.getElementById('progressDialog');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
+        // ========== Upload ==========
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('drag-over');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            if (files.length) addFiles(files);
+            else showSnackbar('Nenhum arquivo de imagem encontrado');
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length) addFiles(files);
+            fileInput.value = '';
+        });
+
+        function addFiles(files) {
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    images.push({
+                        id: Date.now() + Math.random(),
+                        file,
+                        dataUrl: e.target.result,
+                        name: file.name
+                    });
+                    renderPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            showSnackbar(`${files.length} imagem(ns) adicionada(s)`);
+        }
+
+        // ========== Render ==========
+        function renderPreview() {
+            const has = images.length > 0;
+            settingsCard.classList.toggle('visible', has);
+            previewSection.classList.toggle('visible', has);
+            countDisplay.textContent = images.length;
+
+            previewGrid.innerHTML = '';
+
+            if (!has) {
+                previewGrid.innerHTML = `
+                    <div class="empty-state">
+                        <span class="material-symbols-rounded">image_not_supported</span>
+                        <p>Nenhuma imagem carregada</p>
+                    </div>`;
+                return;
+            }
+
+            images.forEach((img, index) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                item.draggable = true;
+                item.dataset.index = index;
+
+                item.innerHTML = `
+                    <div class="thumb-wrap">
+                        <img class="thumb" src="${img.dataUrl}" alt="${img.name}" loading="lazy">
+                    </div>
+                    <div class="item-body">
+                        <div class="item-chip">${index + 1}</div>
+                        <span class="item-name" title="${img.name}">${img.name}</span>
+                        <button class="item-remove" onclick="removeImage(${index})" title="Remover">
+                            <span class="material-symbols-rounded">close</span>
+                        </button>
+                    </div>
+                `;
+
+                // Drag events
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('dragenter', handleDragEnter);
+                item.addEventListener('dragleave', handleDragLeave);
+                item.addEventListener('drop', handleDrop);
+                item.addEventListener('dragend', handleDragEnd);
+
+                // Touch
+                item.addEventListener('touchstart', handleTouchStart, { passive: false });
+                item.addEventListener('touchmove', handleTouchMove, { passive: false });
+                item.addEventListener('touchend', handleTouchEnd);
+
+                previewGrid.appendChild(item);
+            });
+        }
+
+        // ========== Drag & Drop ==========
+        function handleDragStart(e) {
+            dragSrcIndex = parseInt(this.dataset.index);
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            this.classList.add('drag-over-item');
+        }
+
+        function handleDragLeave() {
+            this.classList.remove('drag-over-item');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.classList.remove('drag-over-item');
+
+            const targetIndex = parseInt(this.dataset.index);
+            if (dragSrcIndex !== null && dragSrcIndex !== targetIndex) {
+                const moved = images.splice(dragSrcIndex, 1)[0];
+                images.splice(targetIndex, 0, moved);
+                renderPreview();
+                showSnackbar('Ordem atualizada');
+            }
+        }
+
+        function handleDragEnd() {
+            document.querySelectorAll('.preview-item').forEach(el => {
+                el.classList.remove('dragging', 'drag-over-item');
+            });
+            dragSrcIndex = null;
+        }
+
+        // Touch
+        let touchDragIndex = null;
+
+        function handleTouchStart(e) {
+            touchDragIndex = parseInt(this.dataset.index);
+            this._touchTimer = setTimeout(() => {
+                this.classList.add('dragging');
+            }, 300);
+        }
+
+        function handleTouchMove(e) {
+            if (touchDragIndex === null) return;
+            e.preventDefault();
+        }
+
+        function handleTouchEnd(e) {
+            clearTimeout(this._touchTimer);
+            if (!this.classList.contains('dragging')) {
+                touchDragIndex = null;
+                return;
+            }
+            this.classList.remove('dragging');
+
+            const touch = e.changedTouches[0];
+            const elements = document.elementsFromPoint(touch.clientX, touch.clientY);
+            const targetItem = elements.find(el => el.classList.contains('preview-item'));
+
+            if (targetItem && targetItem !== this) {
+                const targetIndex = parseInt(targetItem.dataset.index);
+                if (touchDragIndex !== targetIndex) {
+                    const moved = images.splice(touchDragIndex, 1)[0];
+                    images.splice(targetIndex, 0, moved);
+                    renderPreview();
+                    showSnackbar('Ordem atualizada');
+                }
+            }
+            touchDragIndex = null;
+        }
+
+        // ========== Actions ==========
+        function removeImage(index) {
+            const name = images[index].name;
+            images.splice(index, 1);
+            renderPreview();
+            showSnackbar(`"${name}" removida`);
+        }
+
+        function clearAll() {
+            if (images.length === 0) return;
+            images = [];
+            renderPreview();
+            showSnackbar('Todas as imagens removidas');
+        }
+
+        function setOrientation(orient, btn) {
+            orientation = orient;
+            document.querySelectorAll('#orientToggle button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function showSnackbar(msg) {
+            const el = document.getElementById('snackbar');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        // ========== PDF Generation ==========
+        const PAGE_SIZES = {
+            a4: [210, 297],
+            a3: [297, 420],
+            a5: [148, 210],
+            letter: [215.9, 279.4],
+            legal: [215.9, 355.6],
+            tabloid: [279.4, 431.8]
+        };
+
+        async function generatePDF() {
+            if (images.length === 0) return;
+
+            const { jsPDF } = window.jspdf;
+            const pageSizeKey = pageSizeSelect.value;
+            const margin = parseFloat(marginInput.value) || 0;
+            const fitMode = fitModeSelect.value;
+            const [pageW, pageH] = PAGE_SIZES[pageSizeKey];
+
+            const orient = orientation === 'landscape'
+                ? [Math.max(pageW, pageH), Math.min(pageW, pageH)]
+                : [Math.min(pageW, pageH), Math.max(pageW, pageH)];
+
+            const pdfW = orient[0];
+            const pdfH = orient[1];
+
+            progressDialog.classList.add('active');
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Preparando imagens...';
+
+            await sleep(100);
+
+            let doc = null;
+
+            for (let i = 0; i < images.length; i++) {
+                const pct = ((i + 1) / images.length * 100).toFixed(0);
+                progressFill.style.width = pct + '%';
+                progressText.textContent = `Processando imagem ${i + 1} de ${images.length}...`;
+                await sleep(50);
+
+                const img = images[i];
+                const imgDims = await getImageDimensions(img.dataUrl);
+
+                if (i === 0) {
+                    doc = new jsPDF({
+                        orientation: orientation === 'landscape' ? 'landscape' : 'portrait',
+                        unit: 'mm',
+                        format: pageSizeKey
+                    });
+                } else {
+                    doc.addPage(pageSizeKey, orientation);
+                }
+
+                const availW = pdfW - margin * 2;
+                const availH = pdfH - margin * 2;
+
+                let drawW, drawH, drawX, drawY;
+
+                switch (fitMode) {
+                    case 'fit-page': {
+                        const scale = Math.min(availW / imgDims.w, availH / imgDims.h);
+                        drawW = imgDims.w * scale;
+                        drawH = imgDims.h * scale;
+                        drawX = margin + (availW - drawW) / 2;
+                        drawY = margin + (availH - drawH) / 2;
+                        break;
+                    }
+                    case 'fit-width': {
+                        drawW = availW;
+                        drawH = (availW / imgDims.w) * imgDims.h;
+                        drawX = margin;
+                        drawY = margin + (availH - drawH) / 2;
+                        break;
+                    }
+                    case 'fit-height': {
+                        drawH = availH;
+                        drawW = (availH / imgDims.h) * imgDims.w;
+                        drawX = margin + (availW - drawW) / 2;
+                        drawY = margin;
+                        break;
+                    }
+                    case 'original': {
+                        const pxToMm = 25.4 / 96;
+                        drawW = imgDims.w * pxToMm;
+                        drawH = imgDims.h * pxToMm;
+                        drawX = margin + (availW - drawW) / 2;
+                        drawY = margin + (availH - drawH) / 2;
+                        break;
+                    }
+                }
+
+                const format = img.dataUrl.includes('png') ? 'PNG' : 'JPEG';
+                doc.addImage(img.dataUrl, format, drawX, drawY, drawW, drawH);
+            }
+
+            progressText.textContent = 'Salvando arquivo...';
+            await sleep(200);
+
+            doc.save(`imagens_${Date.now()}.pdf`);
+
+            progressDialog.classList.remove('active');
+            showSnackbar('PDF gerado com sucesso!');
+        }
+
+        function getImageDimensions(dataUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+                img.src = dataUrl;
+            });
+        }
+
+        function sleep(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+    </script>
+</body>
+</html>
