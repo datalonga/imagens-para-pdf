@@ -1,1495 +1,183 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="antialiased">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Image to PDF</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <style>
-        /* ========== MD3 Design Tokens ========== */
-        :root {
-            --md-sys-color-primary: #6750A4;
-            --md-sys-color-on-primary: #FFFFFF;
-            --md-sys-color-primary-container: #EADDFF;
-            --md-sys-color-on-primary-container: #21005D;
-            --md-sys-color-secondary: #625B71;
-            --md-sys-color-on-secondary: #FFFFFF;
-            --md-sys-color-secondary-container: #E8DEF8;
-            --md-sys-color-on-secondary-container: #1D192B;
-            --md-sys-color-tertiary: #7D5260;
-            --md-sys-color-on-tertiary: #FFFFFF;
-            --md-sys-color-tertiary-container: #FFD8E4;
-            --md-sys-color-on-tertiary-container: #31111D;
-            --md-sys-color-error: #B3261E;
-            --md-sys-color-on-error: #FFFFFF;
-            --md-sys-color-error-container: #F9DEDC;
-            --md-sys-color-on-error-container: #410E0B;
-            --md-sys-color-surface: #FFFBFE;
-            --md-sys-color-on-surface: #1C1B1F;
-            --md-sys-color-on-surface-variant: #49454F;
-            --md-sys-color-surface-container-lowest: #FFFFFF;
-            --md-sys-color-surface-container-low: #F7F2FA;
-            --md-sys-color-surface-container: #F3EDF7;
-            --md-sys-color-surface-container-high: #ECE6F0;
-            --md-sys-color-surface-container-highest: #E6E0E9;
-            --md-sys-color-inverse-surface: #313033;
-            --md-sys-color-inverse-on-surface: #F4EFF4;
-            --md-sys-color-outline: #79747E;
-            --md-sys-color-outline-variant: #CAC4D0;
-            --md-sys-color-shadow: #000000;
-            --md-sys-color-scrim: #000000;
-
-            --md-sys-shape-corner-full: 9999px;
-            --md-sys-shape-corner-xl: 28px;
-            --md-sys-shape-corner-lg: 16px;
-            --md-sys-shape-corner-md: 12px;
-            --md-sys-shape-corner-sm: 8px;
-            --md-sys-shape-corner-xs: 4px;
-            --md-sys-shape-corner-none: 0px;
-
-            --md-ref-typeface: 'Roboto', sans-serif;
-
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        [data-theme="dark"] {
-            --md-sys-color-primary: #D0BCFF;
-            --md-sys-color-on-primary: #381E72;
-            --md-sys-color-primary-container: #4F378B;
-            --md-sys-color-on-primary-container: #EADDFF;
-            --md-sys-color-secondary: #CCC2DC;
-            --md-sys-color-on-secondary: #332D41;
-            --md-sys-color-secondary-container: #4A4458;
-            --md-sys-color-on-secondary-container: #E8DEF8;
-            --md-sys-color-tertiary: #EFB8C8;
-            --md-sys-color-on-tertiary: #492532;
-            --md-sys-color-tertiary-container: #633B48;
-            --md-sys-color-on-tertiary-container: #FFD8E4;
-            --md-sys-color-error: #F2B8B5;
-            --md-sys-color-on-error: #601410;
-            --md-sys-color-error-container: #8C1D18;
-            --md-sys-color-on-error-container: #F9DEDC;
-            --md-sys-color-surface: #141218;
-            --md-sys-color-on-surface: #E6E0E9;
-            --md-sys-color-on-surface-variant: #CAC4D0;
-            --md-sys-color-surface-container-lowest: #0F0D13;
-            --md-sys-color-surface-container-low: #1D1B20;
-            --md-sys-color-surface-container: #211F26;
-            --md-sys-color-surface-container-high: #2B2930;
-            --md-sys-color-surface-container-highest: #36343B;
-            --md-sys-color-inverse-surface: #E6E0E9;
-            --md-sys-color-inverse-on-surface: #313033;
-            --md-sys-color-outline: #938F99;
-            --md-sys-color-outline-variant: #49454F;
-            --md-sys-color-shadow: #000000;
-            --md-sys-color-scrim: #000000;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-        body {
-            font-family: var(--md-ref-typeface);
-            background: var(--md-sys-color-surface);
-            color: var(--md-sys-color-on-surface);
-            min-height: 100vh;
-            transition: background-color 0.3s ease, color 0.3s ease;
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-
-        .material-symbols-rounded {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-            user-select: none;
-        }
-        .material-symbols-rounded.filled {
-            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-
-        /* ========== Top App Bar ========== */
-        .top-app-bar {
-            position: sticky; top: 0; z-index: 100;
-            background: var(--md-sys-color-surface);
-            padding: 8px 16px;
-            display: flex; align-items: center; justify-content: space-between;
-            min-height: 64px; transition: background-color 0.3s;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
-        .top-app-bar .title-area { display: flex; align-items: center; gap: 8px; }
-        .top-app-bar h1 {
-            font-size: 22px; font-weight: 400; line-height: 28px;
-            color: var(--md-sys-color-on-surface);
-        }
-        .icon-btn {
-            width: 48px; height: 48px; border: none; background: transparent;
-            border-radius: var(--md-sys-shape-corner-full); cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--md-sys-color-on-surface-variant); transition: background-color 0.2s;
-        }
-        .icon-btn:hover { background: rgba(128, 128, 128, 0.08); }
-        .icon-btn:active { background: rgba(128, 128, 128, 0.12); }
-
-        /* ========== Container ========== */
-        .page-container {
-            max-width: 1200px; margin: 0 auto; padding: 16px 16px 120px;
-        }
-
-        /* ========== Upload Card ========== */
-        .upload-card {
-            background: var(--md-sys-color-surface-container-low);
-            border-radius: var(--md-sys-shape-corner-xl);
-            padding: 48px 24px; text-align: center; cursor: pointer;
-            transition: all 0.25s ease;
-            border: 2px dashed var(--md-sys-color-outline-variant);
-            position: relative; overflow: hidden;
-        }
-        .upload-card:hover, .upload-card.drag-over {
-            border-color: var(--md-sys-color-primary);
-            background: var(--md-sys-color-surface-container);
-        }
-        .upload-card .upload-icon-wrap {
-            width: 80px; height: 80px; margin: 0 auto 16px;
-            background: var(--md-sys-color-primary-container);
-            border-radius: var(--md-sys-shape-corner-lg);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .upload-card .upload-icon-wrap .material-symbols-rounded {
-            font-size: 40px; color: var(--md-sys-color-on-primary-container);
-        }
-        .upload-card h2 {
-            font-size: 18px; font-weight: 500; letter-spacing: 0.5px;
-            margin-bottom: 4px; color: var(--md-sys-color-on-surface);
-        }
-        .upload-card p { font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
-        .upload-card input[type="file"] { display: none; }
-
-        /* ========== Settings Card ========== */
-        .settings-card {
-            background: var(--md-sys-color-surface-container-lowest);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            border-radius: var(--md-sys-shape-corner-xl);
-            padding: 24px; margin-top: 24px; display: none;
-        }
-        .settings-card.visible { display: block; }
-        .settings-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 24px;
-        }
-        .settings-header h2 {
-            font-size: 18px; font-weight: 500; letter-spacing: 0.5px;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .settings-header h2 .material-symbols-rounded { color: var(--md-sys-color-primary); }
-        .image-count-badge {
-            display: inline-flex; align-items: center; gap: 4px;
-            background: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-            padding: 8px 16px; border-radius: var(--md-sys-shape-corner-full);
-            font-size: 14px; font-weight: 500; height: 36px;
-        }
-        .settings-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-        .md3-field { position: relative; }
-        .md3-field label {
-            display: block; font-size: 13px; font-weight: 500;
-            letter-spacing: 0.5px; color: var(--md-sys-color-on-surface-variant);
-            margin-bottom: 8px;
-        }
-        .md3-select-wrap { position: relative; }
-        .md3-select-wrap select {
-            width: 100%; height: 48px; padding: 0 40px 0 16px;
-            font-family: var(--md-ref-typeface); font-size: 15px;
-            color: var(--md-sys-color-on-surface);
-            background: var(--md-sys-color-surface-container-highest);
-            border: 1px solid var(--md-sys-color-outline);
-            border-radius: var(--md-sys-shape-corner-xs);
-            outline: none; appearance: none; cursor: pointer;
-            transition: border-color 0.2s;
-        }
-        .md3-select-wrap select:focus {
-            border-color: var(--md-sys-color-primary);
-            border-width: 2px; padding-left: 15px;
-        }
-        .md3-select-wrap::after {
-            content: 'arrow_drop_down'; font-family: 'Material Symbols Rounded';
-            position: absolute; right: 12px; top: 50%;
-            transform: translateY(-50%); color: var(--md-sys-color-on-surface-variant);
-            pointer-events: none; font-size: 24px;
-        }
-        .md3-input {
-            width: 100%; height: 48px; padding: 0 16px;
-            font-family: var(--md-ref-typeface); font-size: 15px;
-            color: var(--md-sys-color-on-surface);
-            background: var(--md-sys-color-surface-container-highest);
-            border: 1px solid var(--md-sys-color-outline);
-            border-radius: var(--md-sys-shape-corner-xs);
-            outline: none; transition: border-color 0.2s;
-        }
-        .md3-input:focus {
-            border-color: var(--md-sys-color-primary);
-            border-width: 2px; padding-left: 15px;
-        }
-
-        /* Segmented Button */
-        .md3-segmented {
-            display: flex; height: 48px; background: var(--md-sys-color-surface-container-highest);
-            border-radius: var(--md-sys-shape-corner-full); overflow: hidden;
-            border: 1px solid var(--md-sys-color-outline);
-        }
-        .md3-segmented button {
-            flex: 1; border: none; background: transparent;
-            font-family: var(--md-ref-typeface); font-size: 14px; font-weight: 500;
-            letter-spacing: 0.1px; color: var(--md-sys-color-on-surface);
-            cursor: pointer; display: flex; align-items: center;
-            justify-content: center; gap: 6px; transition: all 0.2s;
-        }
-        .md3-segmented button.active {
-            background: var(--md-sys-color-secondary-container);
-            color: var(--md-sys-color-on-secondary-container);
-        }
-        .md3-segmented button:hover:not(.active) {
-            background: rgba(128, 128, 128, 0.08);
-        }
-        .md3-segmented button .material-symbols-rounded { font-size: 18px; }
-
-        /* Action Row */
-        .action-row {
-            display: flex; align-items: center; justify-content: flex-end;
-            gap: 12px; margin-top: 24px; padding-top: 24px;
-            border-top: 1px solid var(--md-sys-color-outline-variant);
-        }
-
-        /* Mobile Sticky Actions */
-        .mobile-sticky-actions {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background: var(--md-sys-color-surface-container);
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
-            display: flex; flex-direction: row-reverse; gap: 12px; z-index: 90;
-        }
-        .mobile-sticky-actions .md3-btn { flex: 1; margin: 0; }
-        @media (min-width: 601px) {
-            .mobile-sticky-actions { display: none !important; }
-        }
-
-        /* MD3 Buttons */
-        .md3-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 0 24px; height: 48px; min-width: 48px;
-            border-radius: var(--md-sys-shape-corner-full);
-            font-family: var(--md-ref-typeface); font-size: 14px;
-            font-weight: 500; letter-spacing: 0.1px; cursor: pointer;
-            border: none; transition: all 0.2s ease;
-            text-decoration: none; white-space: nowrap;
-        }
-        .md3-btn .material-symbols-rounded { font-size: 20px; }
-        .md3-btn-filled {
-            background: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary);
-            box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-        }
-        .md3-btn-filled:hover {
-            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-            filter: brightness(1.08);
-        }
-        .md3-btn-filled:active { box-shadow: none; background: var(--md-sys-color-on-primary-container); }
-        .md3-btn-tonal {
-            background: var(--md-sys-color-secondary-container);
-            color: var(--md-sys-color-on-secondary-container);
-        }
-        .md3-btn-tonal:hover {
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-            filter: brightness(0.97);
-        }
-        .md3-btn-outlined {
-            background: transparent; color: var(--md-sys-color-primary);
-            border: 1px solid var(--md-sys-color-outline);
-        }
-        .md3-btn-outlined:hover { background: rgba(103, 80, 164, 0.08); }
-        .md3-btn-text {
-            background: transparent; color: var(--md-sys-color-primary);
-            padding: 0 16px;
-        }
-        .md3-btn-text:hover { background: rgba(103, 80, 164, 0.08); }
-        .md3-btn-error-text {
-            background: transparent; color: var(--md-sys-color-error);
-            padding: 0 16px;
-        }
-        .md3-btn-error-text:hover { background: var(--md-sys-color-error-container); }
-        .md3-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-
-        /* ========== Preview Section ========== */
-        .preview-section { margin-top: 24px; display: none; }
-        .preview-section.visible { display: block; }
-        .preview-section-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 16px;
-        }
-        .preview-section-header h2 {
-            font-size: 18px; font-weight: 500; letter-spacing: 0.5px;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .preview-section-header h2 .material-symbols-rounded { color: var(--md-sys-color-primary); }
-        .hint-chip {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 8px 12px; border-radius: var(--md-sys-shape-corner-sm);
-            font-size: 13px; color: var(--md-sys-color-on-surface-variant);
-            background: var(--md-sys-color-surface-container);
-            border: 1px solid var(--md-sys-color-outline-variant);
-        }
-        .preview-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-            gap: 16px;
-        }
-
-        /* Preview Item Card */
-        .preview-item {
-            position: relative; background: var(--md-sys-color-surface-container-lowest);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            border-radius: var(--md-sys-shape-corner-md);
-            overflow: hidden; cursor: grab; transition: all 0.2s ease;
-            user-select: none; display: flex; flex-direction: column;
-        }
-        .preview-item:active { cursor: grabbing; }
-        .preview-item.dragging { opacity: 0.5; transform: scale(0.95); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
-        .preview-item.drag-over-item {
-            border-color: var(--md-sys-color-primary);
-            box-shadow: 0 0 0 2px var(--md-sys-color-primary);
-        }
-        .preview-item .thumb-wrap {
-            width: 100%; aspect-ratio: 3/4; overflow: hidden;
-            background: var(--md-sys-color-surface-container); position: relative;
-        }
-        .preview-item .thumb {
-            width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;
-        }
-        .preview-item .drag-handle-indicator {
-            position: absolute; top: 8px; left: 8px;
-            background: rgba(0,0,0,0.5); color: #FFF;
-            border-radius: 50%; width: 32px; height: 32px;
-            display: flex; align-items: center; justify-content: center;
-            backdrop-filter: blur(4px); pointer-events: none;
-        }
-        .preview-item .crop-badge {
-            position: absolute; top: 8px; right: 8px;
-            background: var(--md-sys-color-tertiary-container);
-            color: var(--md-sys-color-on-tertiary-container);
-            padding: 4px 8px; border-radius: var(--md-sys-shape-corner-sm);
-            font-size: 11px; font-weight: 500;
-            display: none; align-items: center; gap: 4px;
-        }
-        .preview-item.has-crop .crop-badge { display: flex; }
-        .preview-item .item-body {
-            padding: 12px; display: flex; align-items: center; gap: 8px; flex: 1;
-        }
-        .item-chip {
-            min-width: 28px; height: 28px; border-radius: var(--md-sys-shape-corner-full);
-            background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 12px; font-weight: 700; flex-shrink: 0;
-        }
-        .item-name {
-            flex: 1; font-size: 13px; color: var(--md-sys-color-on-surface);
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
-        .item-btn {
-            width: 40px; height: 40px; border: none; background: transparent;
-            border-radius: var(--md-sys-shape-corner-full); cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--md-sys-color-on-surface-variant); transition: all 0.15s;
-        }
-        .item-btn:hover { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-primary); }
-        .item-btn.remove:hover { background: var(--md-sys-color-error-container); color: var(--md-sys-color-error); }
-        .item-btn .material-symbols-rounded { font-size: 20px; }
-
-        /* Empty State */
-        .empty-state {
-            grid-column: 1 / -1; text-align: center; padding: 64px 24px;
-            color: var(--md-sys-color-on-surface-variant);
-            border: 2px dashed var(--md-sys-color-outline-variant);
-            border-radius: var(--md-sys-shape-corner-lg);
-        }
-        .empty-state .material-symbols-rounded {
-            font-size: 48px; color: var(--md-sys-color-outline); margin-bottom: 12px;
-        }
-        .empty-state p { font-size: 14px; }
-
-        /* Progress Dialog */
-        .progress-dialog {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0, 0, 0, 0.6); z-index: 500;
-            align-items: center; justify-content: center; backdrop-filter: blur(2px);
-        }
-        .progress-dialog.active { display: flex; }
-        .progress-card {
-            background: var(--md-sys-color-surface-container-high);
-            border-radius: var(--md-sys-shape-corner-xl);
-            padding: 32px; min-width: 340px; max-width: 400px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-        }
-        .progress-card h3 {
-            font-size: 18px; font-weight: 500; letter-spacing: 0.5px;
-            margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
-        }
-        .progress-card h3 .material-symbols-rounded {
-            color: var(--md-sys-color-primary); animation: spin 1s linear infinite; font-size: 24px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .md3-linear-progress {
-            width: 100%; height: 6px;
-            background: var(--md-sys-color-surface-container-highest);
-            border-radius: var(--md-sys-shape-corner-full); overflow: hidden;
-            margin-bottom: 16px;
-        }
-        .md3-linear-progress .fill {
-            height: 100%; background: var(--md-sys-color-primary);
-            border-radius: var(--md-sys-shape-corner-full);
-            transition: width 0.3s ease; width: 0%;
-        }
-        .progress-label { font-size: 14px; color: var(--md-sys-color-on-surface-variant); }
-
-        /* Crop Modal */
-        .crop-modal, .batch-crop-modal {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0, 0, 0, 0.7); z-index: 300;
-            align-items: center; justify-content: center; padding: 16px;
-            backdrop-filter: blur(2px);
-        }
-        .crop-modal.active, .batch-crop-modal.active { display: flex; }
-        .crop-dialog, .batch-crop-dialog {
-            background: var(--md-sys-color-surface-container);
-            border-radius: var(--md-sys-shape-corner-xl);
-            width: 100%; max-width: 900px; max-height: 90vh;
-            overflow: hidden; display: flex; flex-direction: column;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.3);
-        }
-        .batch-crop-dialog { max-width: 1100px; }
-
-        .crop-header, .batch-crop-header {
-            padding: 16px 24px; display: flex; align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface);
-        }
-        .crop-header h3, .batch-crop-header h3 {
-            font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 8px;
-        }
-        .crop-header h3 .material-symbols-rounded, .batch-crop-header h3 .material-symbols-rounded { color: var(--md-sys-color-primary); }
-        
-        .crop-body {
-            padding: 16px; display: grid;
-            grid-template-columns: 1fr 280px; gap: 24px;
-            overflow-y: auto; touch-action: none;
-        }
-        .crop-canvas-wrap, .batch-crop-canvas-wrap {
-            background: var(--md-sys-color-surface-container-highest);
-            border-radius: var(--md-sys-shape-corner-lg);
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden; position: relative; width: 100%; touch-action: none;
-        }
-        .crop-canvas-wrap canvas, .batch-crop-canvas-wrap canvas {
-            max-width: 100%; max-height: 55vh; display: block; cursor: crosshair; touch-action: none;
-        }
-        
-        .crop-controls { display: flex; flex-direction: column; gap: 16px; }
-        .crop-ratios { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-        .crop-ratio-btn {
-            height: 48px; background: var(--md-sys-color-surface-container-highest);
-            border: 1px solid var(--md-sys-color-outline);
-            border-radius: var(--md-sys-shape-corner-md);
-            font-family: var(--md-ref-typeface); font-size: 13px; font-weight: 500;
-            color: var(--md-sys-color-on-surface); cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            gap: 6px; transition: all 0.15s;
-        }
-        .crop-ratio-btn:hover { border-color: var(--md-sys-color-primary); }
-        .crop-ratio-btn.active {
-            background: var(--md-sys-color-primary-container);
-            border-color: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary-container);
-        }
-        
-        .crop-footer, .batch-crop-footer {
-            padding: 16px 24px; border-top: 1px solid var(--md-sys-color-outline-variant);
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 16px; background: var(--md-sys-color-surface);
-        }
-        .crop-actions, .batch-crop-footer-right { display: flex; gap: 12px; }
-        .apply-all-chip {
-            display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px;
-            background: var(--md-sys-color-tertiary-container);
-            color: var(--md-sys-color-on-tertiary-container);
-            border-radius: var(--md-sys-shape-corner-full);
-            font-size: 14px; font-weight: 500; cursor: pointer;
-            transition: all 0.15s; user-select: none;
-        }
-        .apply-all-chip input { width: 18px; height: 18px; accent-color: var(--md-sys-color-on-tertiary-container); cursor: pointer; }
-
-        /* ========== Batch Crop Modal ========== */
-        .batch-crop-ratio-chip {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 8px 16px; background: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-            border-radius: var(--md-sys-shape-corner-full);
-            font-size: 13px; font-weight: 500;
-        }
-        .batch-crop-body {
-            display: grid; grid-template-columns: 280px 1fr;
-            gap: 0; overflow: hidden; flex: 1; touch-action: none;
-        }
-        .batch-crop-sidebar {
-            padding: 16px; border-right: 1px solid var(--md-sys-color-outline-variant);
-            overflow-y: auto; background: var(--md-sys-color-surface);
-        }
-        .batch-crop-main {
-            padding: 16px 24px; overflow-y: auto;
-            display: flex; flex-direction: column; align-items: center;
-        }
-        .batch-thumb-list { display: flex; flex-direction: column; gap: 8px; }
-        .batch-thumb-item {
-            display: flex; align-items: center; gap: 12px;
-            padding: 8px; border-radius: var(--md-sys-shape-corner-md);
-            cursor: pointer; transition: all 0.15s;
-            border: 2px solid transparent; background: var(--md-sys-color-surface-container-lowest);
-        }
-        .batch-thumb-item:hover { background: var(--md-sys-color-surface-container-high); }
-        .batch-thumb-item.active {
-            border-color: var(--md-sys-color-primary);
-            background: var(--md-sys-color-primary-container);
-        }
-        .batch-thumb-item .thumb-mini {
-            width: 56px; height: 56px; border-radius: var(--md-sys-shape-corner-sm);
-            object-fit: cover; background: var(--md-sys-color-surface-container);
-            flex-shrink: 0;
-        }
-        .batch-thumb-item .thumb-info { flex: 1; min-width: 0; }
-        .batch-thumb-item .thumb-name {
-            font-size: 13px; font-weight: 500; color: var(--md-sys-color-on-surface);
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .batch-thumb-item .thumb-status {
-            font-size: 12px; color: var(--md-sys-color-on-surface-variant);
-            display: flex; align-items: center; gap: 4px; margin-top: 4px;
-        }
-        .batch-thumb-item .thumb-status .material-symbols-rounded { font-size: 16px; color: var(--md-sys-color-primary); }
-        
-        .batch-crop-instructions {
-            font-size: 14px; color: var(--md-sys-color-on-surface-variant);
-            text-align: center; margin-bottom: 16px;
-            padding: 12px; background: var(--md-sys-color-surface-container);
-            border-radius: var(--md-sys-shape-corner-md); width: 100%;
-        }
-        .batch-crop-nav {
-            display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 16px; width: 100%;
-        }
-        .batch-crop-nav .nav-btn {
-            width: 48px; height: 48px; border: none;
-            background: var(--md-sys-color-secondary-container);
-            border-radius: var(--md-sys-shape-corner-full);
-            cursor: pointer; display: flex; align-items: center;
-            justify-content: center; color: var(--md-sys-color-on-secondary-container);
-            transition: all 0.15s; font-size: 24px;
-        }
-        .batch-crop-nav .nav-btn:hover { filter: brightness(0.95); }
-        .batch-crop-nav .nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-        .batch-crop-nav .image-counter {
-            font-size: 16px; font-weight: 500; color: var(--md-sys-color-on-surface);
-            min-width: 80px; text-align: center;
-        }
-
-        /* Snackbar */
-        .snackbar {
-            position: fixed; bottom: -80px; left: 50%;
-            transform: translateX(-50%);
-            background: var(--md-sys-color-inverse-surface);
-            color: var(--md-sys-color-inverse-on-surface);
-            padding: 14px 24px; border-radius: var(--md-sys-shape-corner-sm);
-            font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            z-index: 600; transition: bottom 0.3s cubic-bezier(0.2, 0, 0, 1); max-width: 90vw;
-        }
-        .snackbar.show { bottom: 24px; }
-
-        /* Responsive Mobile Fixes */
-        @media (max-width: 900px) {
-            .batch-crop-body { grid-template-columns: 1fr; display: flex; flex-direction: column; max-height: 75vh; }
-            .batch-crop-sidebar {
-                border-right: none; border-bottom: 1px solid var(--md-sys-color-outline-variant);
-                max-height: 140px; padding: 12px;
-            }
-            .batch-thumb-list { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
-            .batch-thumb-item { flex-shrink: 0; width: 140px; flex-direction: column; align-items: flex-start; text-align: center; }
-            .batch-thumb-item .thumb-mini { width: 100%; height: 70px; }
-        }
-        @media (max-width: 600px) {
-            .page-container { padding: 12px 12px 100px; }
-            .settings-card .action-row { display: none; }
-            .preview-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-            
-            .crop-body { grid-template-columns: 1fr; overflow-y: auto; max-height: 75vh; }
-            .crop-ratios, .batch-crop-footer { grid-template-columns: repeat(2, 1fr); }
-            .crop-footer, .batch-crop-footer { flex-direction: column; align-items: stretch; }
-            .crop-actions, .batch-crop-footer-right { width: 100%; justify-content: center; }
-            .crop-actions .md3-btn, .batch-crop-footer-right .md3-btn { flex: 1; }
-            .batch-crop-header { flex-direction: column; align-items: flex-start; gap: 12px; }
-        }
-
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--md-sys-color-outline-variant); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--md-sys-color-outline); }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDFConverter Pro - Vanilla JS</title>
+  
+  <!-- Tailwind CSS V4 -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Cropper.js CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
 </head>
-<body>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans text-slate-900 dark:text-slate-100 transition-colors">
+  
+  <!-- Header -->
+  <header class="h-[64px] bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-8 flex items-center justify-between sticky top-0 z-20 shrink-0 transition-colors">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center text-white font-black text-lg">P</div>
+      <h1 class="text-[18px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        PDFConverter Pro <span class="text-xs font-normal text-slate-500">(Vanilla)</span>
+      </h1>
+    </div>
 
-    <header class="top-app-bar">
-        <div class="title-area">
-            <span class="material-symbols-rounded filled" style="color:var(--md-sys-color-primary);font-size:32px;">picture_as_pdf</span>
-            <h1>Image to PDF</h1>
+    <div class="flex flex-wrap items-center gap-4">
+      
+      <!-- Dark Mode Toggle -->
+      <button id="btnDarkMode" class="p-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Alternar Modo Escuro">
+        <i data-lucide="moon" id="iconMoon" class="w-[18px] h-[18px]"></i>
+        <i data-lucide="sun" id="iconSun" class="w-[18px] h-[18px] hidden"></i>
+      </button>
+
+      <!-- PDF Settings -->
+      <div class="flex items-center gap-2">
+        <select id="pdfFormat" class="border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer focus:border-blue-500 transition-colors">
+          <option value="a4">A4</option>
+          <option value="a3">A3</option>
+          <option value="oficio">Ofício</option>
+          <option value="1x1">1x1 Quadrado</option>
+          <option value="livre">Livre</option>
+        </select>
+
+        <div id="customDimensions" class="hidden items-center gap-1">
+          <input type="number" id="customWidth" value="210" placeholder="Larg. (mm)" class="w-20 border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 px-2 py-1.5 text-sm text-slate-700 dark:text-slate-300 outline-none focus:border-blue-500">
+          <span class="text-slate-500 text-sm">×</span>
+          <input type="number" id="customHeight" value="297" placeholder="Alt. (mm)" class="w-20 border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 px-2 py-1.5 text-sm text-slate-700 dark:text-slate-300 outline-none focus:border-blue-500">
         </div>
-        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Alternar tema">
-            <span class="material-symbols-rounded" id="themeIcon">dark_mode</span>
+
+        <select id="pdfOrientation" class="border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 outline-none cursor-pointer focus:border-blue-500 transition-colors">
+          <option value="portrait">Retrato</option>
+          <option value="landscape">Paisagem</option>
+        </select>
+
+        <div class="flex items-center gap-1 ml-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+          <span class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Margem (mm):</span>
+          <input type="number" id="pdfMargin" min="0" value="0" class="w-16 border border-slate-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-800 px-2 py-1.5 text-sm text-slate-700 dark:text-slate-300 outline-none focus:border-blue-500">
+        </div>
+      </div>
+
+      <span id="txtImageCount" class="text-[14px] text-slate-500 font-medium hidden sm:inline">0 imagem(ns) selecionada(s)</span>
+
+      <button id="btnGeneratePdf" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-md font-semibold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+        Exportar PDF
+      </button>
+
+      <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 bg-slate-50 dark:bg-slate-950 p-8 flex flex-col transition-colors">
+    
+    <!-- Empty State -->
+    <div id="emptyState" class="flex-1 flex flex-col justify-center items-center">
+      <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-12 text-center max-w-lg w-full bg-white dark:bg-slate-900 shadow-sm hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors cursor-pointer group">
+        <div class="bg-slate-100 dark:bg-slate-800 w-16 h-16 flex items-center justify-center rounded-full mx-auto mb-4 group-hover:scale-110 transition-transform">
+          <i data-lucide="upload" class="w-8 h-8 text-blue-500"></i>
+        </div>
+        <h3 class="text-[18px] font-bold text-slate-900 dark:text-slate-100 mb-2 tracking-tight">Adicionar Imagens</h3>
+        <p class="text-slate-500 dark:text-slate-400 mb-6 text-[14px]">Arraste e solte ou clique para selecionar fotos</p>
+        <button class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 px-6 py-2 rounded-md font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm pointer-events-none">
+          Selecionar Arquivos
         </button>
-    </header>
-
-    <div class="page-container">
-
-        <div class="upload-card" id="uploadZone">
-            <div class="upload-icon-wrap">
-                <span class="material-symbols-rounded">add_photo_alternate</span>
-            </div>
-            <h2>Adicionar imagens</h2>
-            <p>Arraste e solte ou toque para selecionar</p>
-            <p style="margin-top:8px;font-size:13px;opacity:0.7;">PNG, JPG, WEBP, BMP — múltiplos arquivos</p>
-            <input type="file" id="fileInput" multiple accept="image/*">
-        </div>
-
-        <div class="settings-card" id="settingsCard">
-            <div class="settings-header">
-                <h2>
-                    <span class="material-symbols-rounded">settings</span>
-                    Configurações do PDF
-                </h2>
-                <span class="image-count-badge">
-                    <span class="material-symbols-rounded" style="font-size:20px;">collections</span>
-                    <span id="countDisplay">0</span> imagens
-                </span>
-            </div>
-
-            <div class="settings-grid">
-                <div class="md3-field">
-                    <label>Tamanho da página</label>
-                    <div class="md3-select-wrap">
-                        <select id="pageSize">
-                            <option value="a4" selected>A4 — 210 × 297 mm</option>
-                            <option value="a3">A3 — 297 × 420 mm</option>
-                            <option value="a5">A5 — 148 × 210 mm</option>
-                            <option value="letter">Carta — 216 × 279 mm</option>
-                            <option value="legal">Ofício — 216 × 356 mm</option>
-                            <option value="tabloid">Tabloide — 279 × 432 mm</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="md3-field">
-                    <label>Orientação</label>
-                    <div class="md3-segmented" id="orientToggle">
-                        <button class="active" data-orient="portrait" onclick="setOrientation('portrait', this)">
-                            <span class="material-symbols-rounded">crop_portrait</span> Retrato
-                        </button>
-                        <button data-orient="landscape" onclick="setOrientation('landscape', this)">
-                            <span class="material-symbols-rounded">crop_landscape</span> Paisagem
-                        </button>
-                    </div>
-                </div>
-                <div class="md3-field">
-                    <label>Margem (mm)</label>
-                    <input type="number" class="md3-input" id="marginInput" value="0" min="0" max="100" step="1">
-                </div>
-                <div class="md3-field">
-                    <label>Modo de ajuste</label>
-                    <div class="md3-select-wrap">
-                        <select id="fitMode">
-                            <option value="fit-page" selected>Ajustar à página</option>
-                            <option value="fit-width">Largura total</option>
-                            <option value="fit-height">Altura total</option>
-                            <option value="original">Tamanho original</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="action-row">
-                <button class="md3-btn md3-btn-error-text" onclick="clearAll()">
-                    <span class="material-symbols-rounded">delete_sweep</span> Limpar tudo
-                </button>
-                <button class="md3-btn md3-btn-filled" id="generateBtn" onclick="generatePDF()">
-                    <span class="material-symbols-rounded">download</span> Gerar PDF
-                </button>
-            </div>
-        </div>
-
-        <div class="mobile-sticky-actions" id="mobileStickyActions" style="display: none;">
-            <button class="md3-btn md3-btn-filled" onclick="generatePDF()">
-                <span class="material-symbols-rounded">download</span> Gerar PDF
-            </button>
-            <button class="md3-btn md3-btn-error-text" onclick="clearAll()" style="flex: 0; min-width: auto; padding: 0 16px;">
-                <span class="material-symbols-rounded">delete_sweep</span>
-            </button>
-        </div>
-
-        <div class="preview-section" id="previewSection">
-            <div class="preview-section-header">
-                <h2>
-                    <span class="material-symbols-rounded">grid_view</span> Pré-visualização
-                </h2>
-                <span class="hint-chip">
-                    <span class="material-symbols-rounded" style="font-size:16px;">touch_app</span>
-                    Segure e arraste para reordenar
-                </span>
-            </div>
-            <div class="preview-grid" id="previewGrid"></div>
-        </div>
+      </div>
     </div>
 
-    <div class="crop-modal" id="cropModal">
-        <div class="crop-dialog">
-            <div class="crop-header">
-                <h3><span class="material-symbols-rounded">crop</span> Recortar imagem</h3>
-                <button class="icon-btn" onclick="closeCropModal()" title="Fechar">
-                    <span class="material-symbols-rounded">close</span>
-                </button>
-            </div>
-            <div class="crop-body">
-                <div class="crop-canvas-wrap"><canvas id="cropCanvas"></canvas></div>
-                <div class="crop-controls">
-                    <div class="md3-field">
-                        <label>Proporção</label>
-                        <div class="crop-ratios">
-                            <button class="crop-ratio-btn active" data-ratio="free" onclick="setCropRatio('free')"><span class="material-symbols-rounded">free_cancellation</span> Livre</button>
-                            <button class="crop-ratio-btn" data-ratio="1:1" onclick="setCropRatio('1:1')"><span class="material-symbols-rounded">square</span> 1:1</button>
-                            <button class="crop-ratio-btn" data-ratio="4:3" onclick="setCropRatio('4:3')"><span class="material-symbols-rounded">photo_size_select_large</span> 4:3</button>
-                            <button class="crop-ratio-btn" data-ratio="3:4" onclick="setCropRatio('3:4')"><span class="material-symbols-rounded">photo_size_select_large</span> 3:4</button>
-                            <button class="crop-ratio-btn" data-ratio="16:9" onclick="setCropRatio('16:9')"><span class="material-symbols-rounded">smart_display</span> 16:9</button>
-                            <button class="crop-ratio-btn" data-ratio="9:16" onclick="setCropRatio('9:16')"><span class="material-symbols-rounded">smartphone</span> 9:16</button>
-                            <button class="crop-ratio-btn" data-ratio="a4" onclick="setCropRatio('a4')"><span class="material-symbols-rounded">picture_as_pdf</span> A4</button>
-                            <button class="crop-ratio-btn" data-ratio="letter" onclick="setCropRatio('letter')"><span class="material-symbols-rounded">description</span> Carta</button>
-                        </div>
-                    </div>
-                    <div style="font-size:13px;color:var(--md-sys-color-on-surface-variant);">
-                        <p style="margin-bottom:8px;">💡 Dicas:</p>
-                        <ul style="padding-left:16px;line-height:1.6;">
-                            <li>Arraste o meio para mover a seleção</li>
-                            <li>Redimensione pelas bordas</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div class="crop-footer">
-                <label class="apply-all-chip">
-                    <input type="checkbox" id="applyCropToAll">
-                    <span class="material-symbols-rounded" style="font-size:18px;">auto_awesome</span>
-                    Aplicar proporção a todas
-                </label>
-                <div class="crop-actions">
-                    <button class="md3-btn md3-btn-tonal" onclick="resetCrop()"><span class="material-symbols-rounded">refresh</span> Resetar</button>
-                    <button class="md3-btn md3-btn-filled" onclick="confirmCrop()"><span class="material-symbols-rounded">check</span> Aplicar corte</button>
-                </div>
-            </div>
-        </div>
+    <!-- Grid State -->
+    <div id="gridState" class="space-y-6 w-full max-w-7xl mx-auto hidden">
+      <div class="flex justify-between items-end">
+        <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+          Ordem das Páginas (Arraste para organizar)
+        </span>
+        <button id="btnAddMore" class="flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-semibold text-[13px] bg-transparent border border-blue-200 dark:border-blue-900 px-3 py-1.5 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors">
+          <i data-lucide="upload" class="w-4 h-4"></i> Adicionar mais
+        </button>
+      </div>
+      
+      <div id="imageGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+        <!-- Rendered images will go here -->
+      </div>
     </div>
+  </main>
 
-    <div class="batch-crop-modal" id="batchCropModal">
-        <div class="batch-crop-dialog">
-            <div class="batch-crop-header">
-                <h3><span class="material-symbols-rounded">auto_awesome</span> Ajustar corte em todas</h3>
-                <span class="batch-crop-ratio-chip">
-                    <span class="material-symbols-rounded" style="font-size:18px;">crop</span>
-                    <span id="batchCropRatioLabel">Proporção: Livre</span>
-                </span>
-                <button class="icon-btn" onclick="closeBatchCropModal()" title="Fechar">
-                    <span class="material-symbols-rounded">close</span>
-                </button>
-            </div>
-            <div class="batch-crop-body">
-                <div class="batch-crop-sidebar">
-                    <div class="batch-thumb-list" id="batchThumbList"></div>
-                </div>
-                <div class="batch-crop-main">
-                    <div class="batch-crop-instructions">
-                        <span class="material-symbols-rounded" style="vertical-align:middle;font-size:18px;margin-right:4px;">info</span>
-                        Ajuste a área de corte para esta imagem. A proporção <strong id="batchRatioDisplay">livre</strong> é mantida.
-                    </div>
-                    <div class="batch-crop-nav">
-                        <button class="nav-btn" id="batchPrevBtn" onclick="batchCropNavigate(-1)" title="Anterior">
-                            <span class="material-symbols-rounded">chevron_left</span>
-                        </button>
-                        <span class="image-counter"><span id="batchCurrentIdx">1</span> / <span id="batchTotalIdx">0</span></span>
-                        <button class="nav-btn" id="batchNextBtn" onclick="batchCropNavigate(1)" title="Próxima">
-                            <span class="material-symbols-rounded">chevron_right</span>
-                        </button>
-                    </div>
-                    <div class="batch-crop-canvas-wrap"><canvas id="batchCropCanvas"></canvas></div>
-                </div>
-            </div>
-            <div class="batch-crop-footer">
-                <div class="batch-crop-footer-left">
-                    <span style="font-size:14px;color:var(--md-sys-color-on-surface-variant);">
-                        <span id="batchProgressCount">0</span> de <span id="batchTotalCount">0</span> imagens ajustadas
-                    </span>
-                </div>
-                <div class="batch-crop-footer-right">
-                    <button class="md3-btn md3-btn-tonal" onclick="cancelBatchCrop()">
-                        <span class="material-symbols-rounded">close</span> Cancelar
-                    </button>
-                    <button class="md3-btn md3-btn-filled" id="confirmBatchBtn" onclick="confirmAllBatchCrops()">
-                        <span class="material-symbols-rounded">check</span> Confirmar todos
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
+  <!-- Crop Modal -->
+  <div id="cropModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-[12px] shadow-xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden transition-colors border border-transparent dark:border-slate-800">
+      
+      <!-- Header -->
+      <div class="h-16 px-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900 shrink-0">
+        <h2 class="text-[16px] font-bold tracking-tight text-slate-900 dark:text-slate-100">Ferramenta de Corte</h2>
+        <button id="btnCloseCropModal" class="p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
 
-    <div class="progress-dialog" id="progressDialog">
-        <div class="progress-card">
-            <h3><span class="material-symbols-rounded">progress_activity</span> Gerando...</h3>
-            <div class="md3-linear-progress"><div class="fill" id="progressFill"></div></div>
-            <div class="progress-label" id="progressText">Preparando...</div>
-        </div>
-    </div>
-
-    <div class="snackbar" id="snackbar"></div>
-
-    <script>
-        // ========== Theme ==========
-        function toggleTheme() {
-            const html = document.documentElement;
-            const isDark = html.getAttribute('data-theme') === 'dark';
-            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-            document.getElementById('themeIcon').textContent = isDark ? 'dark_mode' : 'light_mode';
-            localStorage.setItem('theme', isDark ? 'light' : 'dark');
-        }
-        (function() {
-            const saved = localStorage.getItem('theme');
-            if (saved) {
-                document.documentElement.setAttribute('data-theme', saved);
-                document.getElementById('themeIcon').textContent = saved === 'dark' ? 'light_mode' : 'dark_mode';
-            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                document.getElementById('themeIcon').textContent = 'light_mode';
-            }
-        })();
-
-        // ========== Toggle Sticky Bar on Mobile ==========
-        function updateStickyBar() {
-            const hasImages = images.length > 0;
-            const isMobile = window.innerWidth <= 600;
-            document.getElementById('mobileStickyActions').style.display = (hasImages && isMobile) ? 'flex' : 'none';
-        }
-        window.addEventListener('resize', updateStickyBar);
-
-        // ========== State ==========
-        let images = [];
-        let orientation = 'portrait';
-        let dragSrcIndex = null;
-
-        // Crop state (single)
-        let cropState = {
-            imageIndex: null, canvas: null, ctx: null, img: null,
-            cropRatio: 'free', cropRect: { x: 0, y: 0, w: 0, h: 0 },
-            isDragging: false, isResizing: false, resizeHandle: null,
-            startX: 0, startY: 0, startRect: null, scale: 1, _cleanup: null
-        };
-
-        // Batch crop state
-        let batchCropState = {
-            ratio: 'free', ratioValue: null, currentIndex: 0,
-            crops: [], canvas: null, ctx: null, scale: 1, _cleanup: null,
-            previewImgObj: new Image() // OTIMIZAÇÃO: Reutilizar a mesma instância de imagem
-        };
-
-        const CROP_RATIOS = {
-            'free': null, '1:1': 1, '4:3': 4/3, '3:4': 3/4,
-            '16:9': 16/9, '9:16': 9/16, 'a4': 210/297, 'letter': 215.9/279.4
-        };
-        const CROP_RATIO_LABELS = {
-            'free': 'Livre', '1:1': '1:1 Quadrado', '4:3': '4:3', '3:4': '3:4',
-            '16:9': '16:9 Widescreen', '9:16': '9:16 Vertical', 'a4': 'A4', 'letter': 'Carta'
-        };
-
-        // ========== DOM ==========
-        const uploadZone = document.getElementById('uploadZone');
-        const fileInput = document.getElementById('fileInput');
-        const settingsCard = document.getElementById('settingsCard');
-        const previewSection = document.getElementById('previewSection');
-        const previewGrid = document.getElementById('previewGrid');
-        const countDisplay = document.getElementById('countDisplay');
-        const marginInput = document.getElementById('marginInput');
-        const fitModeSelect = document.getElementById('fitMode');
-        const pageSizeSelect = document.getElementById('pageSize');
-        const progressDialog = document.getElementById('progressDialog');
-        const progressFill = document.getElementById('progressFill');
-        const progressText = document.getElementById('progressText');
-        const cropModal = document.getElementById('cropModal');
-        const cropCanvas = document.getElementById('cropCanvas');
-        const applyCropToAll = document.getElementById('applyCropToAll');
-        const batchCropModal = document.getElementById('batchCropModal');
-        const batchCropCanvas = document.getElementById('batchCropCanvas');
-        const batchThumbList = document.getElementById('batchThumbList');
-        const batchCurrentIdx = document.getElementById('batchCurrentIdx');
-        const batchTotalIdx = document.getElementById('batchTotalIdx');
-        const batchProgressCount = document.getElementById('batchProgressCount');
-        const batchTotalCount = document.getElementById('batchTotalCount');
-        const batchCropRatioLabel = document.getElementById('batchCropRatioLabel');
-        const batchRatioDisplay = document.getElementById('batchRatioDisplay');
-        const confirmBatchBtn = document.getElementById('confirmBatchBtn');
-        const batchPrevBtn = document.getElementById('batchPrevBtn');
-        const batchNextBtn = document.getElementById('batchNextBtn');
-
-        // ========== OTIMIZAÇÃO: Gerador de Thumbnails ==========
-        function generateThumb(dataUrl) {
-            return new Promise(resolve => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const scale = Math.min(150 / img.width, 150 / img.height, 1);
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                    resolve(canvas.toDataURL('image/jpeg', 0.6));
-                };
-                img.src = dataUrl;
-            });
-        }
-
-        // ========== Upload ==========
-        uploadZone.addEventListener('click', () => fileInput.click());
-        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
-        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
-        uploadZone.addEventListener('drop', (e) => {
-            e.preventDefault(); uploadZone.classList.remove('drag-over');
-            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
-            if (files.length) addFiles(files); else showSnackbar('Nenhum arquivo de imagem encontrado');
-        });
-        fileInput.addEventListener('change', (e) => {
-            const files = Array.from(e.target.files);
-            if (files.length) addFiles(files);
-            fileInput.value = '';
-        });
-
-        function addFiles(files) {
-            files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = async (e) => {
-                    const dataUrl = e.target.result;
-                    const thumbUrl = await generateThumb(dataUrl);
-                    images.push({
-                        id: Date.now() + Math.random(), file,
-                        dataUrl: dataUrl, thumbUrl: thumbUrl, name: file.name,
-                        crop: null
-                    });
-                    renderPreview();
-                };
-                reader.readAsDataURL(file);
-            });
-            showSnackbar(`${files.length} imagem(ns) adicionada(s)`);
-        }
-
-        // ========== Render Preview ==========
-        function renderPreview() {
-            const has = images.length > 0;
-            settingsCard.classList.toggle('visible', has);
-            previewSection.classList.toggle('visible', has);
-            updateStickyBar(); 
-            
-            countDisplay.textContent = images.length;
-            previewGrid.innerHTML = '';
-            if (!has) {
-                previewGrid.innerHTML = `<div class="empty-state"><span class="material-symbols-rounded">image_not_supported</span><p>Nenhuma imagem carregada</p></div>`;
-                return;
-            }
-            images.forEach((img, index) => {
-                const item = document.createElement('div');
-                item.className = 'preview-item' + (img.crop ? ' has-crop' : '');
-                item.draggable = true; item.dataset.index = index;
-                item.innerHTML = `
-                    <div class="thumb-wrap">
-                        <div class="drag-handle-indicator"><span class="material-symbols-rounded">drag_indicator</span></div>
-                        <img class="thumb" src="${img.thumbUrl || img.dataUrl}" alt="${img.name}" loading="lazy">
-                        <span class="crop-badge"><span class="material-symbols-rounded" style="font-size:12px;">crop</span>Cortada</span>
-                    </div>
-                    <div class="item-body">
-                        <div class="item-chip">${index + 1}</div>
-                        <span class="item-name" title="${img.name}">${img.name}</span>
-                        <div class="item-actions">
-                            <button class="item-btn" onclick="openCropModal(${index})" title="Recortar"><span class="material-symbols-rounded">crop</span></button>
-                            <button class="item-btn remove" onclick="removeImage(${index})" title="Remover"><span class="material-symbols-rounded">delete</span></button>
-                        </div>
-                    </div>
-                `;
-                item.addEventListener('dragstart', handleDragStart);
-                item.addEventListener('dragover', handleDragOver);
-                item.addEventListener('dragenter', handleDragEnter);
-                item.addEventListener('dragleave', handleDragLeave);
-                item.addEventListener('drop', handleDrop);
-                item.addEventListener('dragend', handleDragEnd);
-                item.addEventListener('touchstart', handleTouchStart, { passive: false });
-                item.addEventListener('touchmove', handleTouchMove, { passive: false });
-                item.addEventListener('touchend', handleTouchEnd);
-                previewGrid.appendChild(item);
-            });
-        }
-
-        // ========== Drag & Drop ==========
-        function handleDragStart(e) { dragSrcIndex = parseInt(this.dataset.index); this.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; }
-        function handleDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
-        function handleDragEnter(e) { e.preventDefault(); this.classList.add('drag-over-item'); }
-        function handleDragLeave() { this.classList.remove('drag-over-item'); }
-        function handleDrop(e) {
-            e.preventDefault(); e.stopPropagation(); this.classList.remove('drag-over-item');
-            const targetIndex = parseInt(this.dataset.index);
-            if (dragSrcIndex !== null && dragSrcIndex !== targetIndex) {
-                const moved = images.splice(dragSrcIndex, 1)[0];
-                images.splice(targetIndex, 0, moved);
-                renderPreview(); showSnackbar('Ordem atualizada');
-            }
-        }
-        function handleDragEnd() { document.querySelectorAll('.preview-item').forEach(el => el.classList.remove('dragging', 'drag-over-item')); dragSrcIndex = null; }
-        let touchDragIndex = null;
-        function handleTouchStart(e) { touchDragIndex = parseInt(this.dataset.index); this._touchTimer = setTimeout(() => { this.classList.add('dragging'); if(navigator.vibrate) navigator.vibrate(50); }, 300); }
-        function handleTouchMove(e) { if (touchDragIndex === null) return; e.preventDefault(); }
-        function handleTouchEnd(e) {
-            clearTimeout(this._touchTimer);
-            if (!this.classList.contains('dragging')) { touchDragIndex = null; return; }
-            this.classList.remove('dragging');
-            const touch = e.changedTouches[0];
-            const targetItem = document.elementsFromPoint(touch.clientX, touch.clientY).find(el => el.classList.contains('preview-item'));
-            if (targetItem && targetItem !== this) {
-                const targetIndex = parseInt(targetItem.dataset.index);
-                if (touchDragIndex !== targetIndex) {
-                    const moved = images.splice(touchDragIndex, 1)[0];
-                    images.splice(targetIndex, 0, moved);
-                    renderPreview(); showSnackbar('Ordem atualizada');
-                }
-            }
-            touchDragIndex = null;
-        }
-
-        // ========== Actions ==========
-        function removeImage(index) { const name = images[index].name; images.splice(index, 1); renderPreview(); showSnackbar(`"${name}" removida`); }
-        function clearAll() { if (images.length === 0) return; images = []; renderPreview(); showSnackbar('Todas as imagens removidas'); }
-        function setOrientation(orient, btn) { orientation = orient; document.querySelectorAll('#orientToggle button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-        function showSnackbar(msg) { const el = document.getElementById('snackbar'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.remove('show'), 2500); }
-
-        // ========== Single Crop Modal ==========
-        function openCropModal(index) {
-            cropState.imageIndex = index; cropState.cropRatio = 'free';
-            const img = new Image();
-            img.onload = () => {
-                cropState.img = img; cropState.canvas = cropCanvas; cropState.ctx = cropCanvas.getContext('2d');
-                const maxW = window.innerWidth > 900 ? 700 : window.innerWidth * 0.85;
-                const maxH = 500;
-                const scale = Math.min(maxW / img.width, maxH / img.height, 1);
-                cropState.scale = scale;
-                cropCanvas.width = img.width * scale; cropCanvas.height = img.height * scale;
-                const padding = 20 * scale;
-                cropState.cropRect = { x: padding, y: padding, w: cropCanvas.width - padding*2, h: cropCanvas.height - padding*2 };
-                drawCropCanvas(); setupCropEvents();
-                document.querySelectorAll('.crop-ratio-btn').forEach(btn => btn.classList.remove('active'));
-                document.querySelector('.crop-ratio-btn[data-ratio="free"]').classList.add('active');
-                cropModal.classList.add('active');
-            };
-            img.src = images[index].dataUrl;
-        }
-        function closeCropModal() { cropModal.classList.remove('active'); if (cropState._cleanup) cropState._cleanup(); cropState.imageIndex = null; }
-        function setCropRatio(ratio) {
-            cropState.cropRatio = ratio;
-            document.querySelectorAll('.crop-ratio-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelector(`.crop-ratio-btn[data-ratio="${ratio}"]`).classList.add('active');
-            if (ratio !== 'free' && cropState.img) {
-                const targetRatio = CROP_RATIOS[ratio];
-                const rect = cropState.cropRect;
-                let newW, newH;
-                if (rect.w / rect.h > targetRatio) { newW = rect.h * targetRatio; newH = rect.h; }
-                else { newW = rect.w; newH = rect.w / targetRatio; }
-                cropState.cropRect = { x: rect.x + (rect.w - newW)/2, y: rect.y + (rect.h - newH)/2, w: newW, h: newH };
-                drawCropCanvas();
-            }
-        }
-        function drawCropCanvas() {
-            const { ctx, canvas, img, cropRect, scale } = cropState;
-            if (!ctx || !img) return;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.clearRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
-            ctx.drawImage(img, cropRect.x/scale, cropRect.y/scale, cropRect.w/scale, cropRect.h/scale, cropRect.x, cropRect.y, cropRect.w, cropRect.h);
-            
-            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
-            ctx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h); 
-            
-            const handleSize = 12; ctx.fillStyle = '#6750A4'; 
-            const handles = [
-                [cropRect.x,cropRect.y],[cropRect.x+cropRect.w,cropRect.y],
-                [cropRect.x,cropRect.y+cropRect.h],[cropRect.x+cropRect.w,cropRect.y+cropRect.h],
-                [cropRect.x+cropRect.w/2,cropRect.y],[cropRect.x+cropRect.w/2,cropRect.y+cropRect.h],
-                [cropRect.x,cropRect.y+cropRect.h/2],[cropRect.x+cropRect.w,cropRect.y+cropRect.h/2]
-            ];
-            handles.forEach(([x,y]) => {
-                ctx.beginPath(); ctx.arc(x, y, handleSize/2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-            });
-        }
-        function setupCropEvents() {
-            const canvas = cropCanvas;
-            const getPos = (e) => { const rect = canvas.getBoundingClientRect(); return { x: (e.clientX||e.touches?.[0]?.clientX)-rect.left, y: (e.clientY||e.touches?.[0]?.clientY)-rect.top }; };
-            const getHandle = (x,y) => {
-                const { cropRect } = cropState; 
-                const hs = 30; // HITBOX INVISÍVEL
-                const handles = [
-                    {n:'nw',x:cropRect.x,y:cropRect.y},{n:'ne',x:cropRect.x+cropRect.w,y:cropRect.y},
-                    {n:'sw',x:cropRect.x,y:cropRect.y+cropRect.h},{n:'se',x:cropRect.x+cropRect.w,y:cropRect.y+cropRect.h},
-                    {n:'n',x:cropRect.x+cropRect.w/2,y:cropRect.y},{n:'s',x:cropRect.x+cropRect.w/2,y:cropRect.y+cropRect.h},
-                    {n:'w',x:cropRect.x,y:cropRect.y+cropRect.h/2},{n:'e',x:cropRect.x+cropRect.w,y:cropRect.y+cropRect.h/2}
-                ];
-                for (const h of handles) if (Math.abs(x-h.x)<hs && Math.abs(y-h.y)<hs) return h.n; return null;
-            };
-            const constrainRect = (rect) => {
-                const { cropRatio } = cropState; const canvasW = cropCanvas.width, canvasH = cropCanvas.height;
-                let { x, y, w, h } = rect;
-                if (x<0){w+=x;x=0;} if (y<0){h+=y;y=0;} if (x+w>canvasW)w=canvasW-x; if (y+h>canvasH)h=canvasH-y;
-                if (cropRatio!=='free' && CROP_RATIOS[cropRatio]) {
-                    const ratio = CROP_RATIOS[cropRatio];
-                    if (w/h>ratio) w=h*ratio; else h=w/ratio;
-                    if (x+w>canvasW){w=canvasW-x;h=w/ratio;} if (y+h>canvasH){h=canvasH-y;w=h*ratio;}
-                }
-                return { x, y, w: Math.max(30,w), h: Math.max(30,h) };
-            };
-            const onDown = (e) => {
-                e.preventDefault(); const {x,y} = getPos(e); const handle = getHandle(x,y);
-                if (handle) { cropState.isResizing=true; cropState.resizeHandle=handle; }
-                else if (x>=cropState.cropRect.x && x<=cropState.cropRect.x+cropState.cropRect.w && y>=cropState.cropRect.y && y<=cropState.cropRect.y+cropState.cropRect.h) { cropState.isDragging=true; }
-                else { cropState.isResizing=true; cropState.resizeHandle='se'; cropState.cropRect={x,y,w:0,h:0}; }
-                cropState.startX=x; cropState.startY=y; cropState.startRect={...cropState.cropRect};
-            };
-            const onMove = (e) => {
-                if (!cropState.isDragging && !cropState.isResizing) return; e.preventDefault();
-                const {x,y} = getPos(e); const dx=x-cropState.startX, dy=y-cropState.startY; const rect={...cropState.startRect};
-                if (cropState.isDragging) { rect.x+=dx; rect.y+=dy; }
-                else if (cropState.isResizing) {
-                    const h=cropState.resizeHandle;
-                    if (h.includes('e')) rect.w=Math.max(30,rect.w+dx); if (h.includes('s')) rect.h=Math.max(30,rect.h+dy);
-                    if (h.includes('w')) { rect.x+=dx; rect.w=Math.max(30,rect.w-dx); } if (h.includes('n')) { rect.y+=dy; rect.h=Math.max(30,rect.h-dy); }
-                }
-                cropState.cropRect = constrainRect(rect); drawCropCanvas();
-            };
-            const onUp = () => { cropState.isDragging=false; cropState.isResizing=false; cropState.resizeHandle=null; };
-            canvas.addEventListener('mousedown', onDown); canvas.addEventListener('mousemove', onMove); canvas.addEventListener('mouseup', onUp); canvas.addEventListener('mouseleave', onUp);
-            canvas.addEventListener('touchstart', onDown, {passive:false}); canvas.addEventListener('touchmove', onMove, {passive:false}); canvas.addEventListener('touchend', onUp);
-            cropState._cleanup = () => { canvas.removeEventListener('mousedown',onDown); canvas.removeEventListener('mousemove',onMove); canvas.removeEventListener('mouseup',onUp); canvas.removeEventListener('mouseleave',onUp); canvas.removeEventListener('touchstart',onDown); canvas.removeEventListener('touchmove',onMove); canvas.removeEventListener('touchend',onUp); };
-        }
-        function resetCrop() { if (!cropState.img) return; const padding=20*cropState.scale; cropState.cropRect={x:padding,y:padding,w:cropCanvas.width-padding*2,h:cropCanvas.height-padding*2}; drawCropCanvas(); }
+      <!-- Content -->
+      <div class="flex-1 overflow-auto p-8 flex flex-col md:flex-row gap-6 bg-slate-50 dark:bg-slate-950 transition-colors">
         
-        async function confirmCrop() {
-            const { imageIndex, cropRect, scale, img, cropRatio } = cropState;
-            if (imageIndex === null || !img) return;
-            const cCanvas = document.createElement('canvas'), cCtx = cCanvas.getContext('2d');
-            const srcX=cropRect.x/scale, srcY=cropRect.y/scale, srcW=cropRect.w/scale, srcH=cropRect.h/scale;
-            cCanvas.width=srcW; cCanvas.height=srcH; cCtx.drawImage(img,srcX,srcY,srcW,srcH,0,0,srcW,srcH);
-            
-            const newDataUrl = cCanvas.toDataURL('image/jpeg',0.90);
-            const newThumbUrl = await generateThumb(newDataUrl);
-            
-            images[imageIndex].crop = { ratio: cropRatio!=='free'?cropRatio:null, dataUrl: newDataUrl, width:srcW, height:srcH };
-            images[imageIndex].thumbUrl = newThumbUrl;
+        <!-- Crop Area -->
+        <div class="flex-1 flex items-center justify-center bg-slate-200/50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden min-h-[300px]">
+           <div class="relative inline-block max-h-[60vh] max-w-full">
+             <img id="cropImageTarget" src="" alt="Corte" class="max-h-[60vh] object-contain block max-w-full" />
+           </div>
+        </div>
 
-            if (applyCropToAll.checked && cropRatio!=='free') {
-                enterBatchCropMode(cropRatio);
-                closeCropModal();
-                return;
-            }
-            renderPreview(); closeCropModal(); showSnackbar('Corte aplicado!');
-        }
+        <!-- Controls -->
+        <div class="w-full md:w-[320px] shrink-0 bg-white dark:bg-slate-900 p-5 rounded-[12px] border border-slate-200 dark:border-slate-800 flex flex-col gap-5 transition-colors">
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest block">Proporção</span>
+            <button id="btnResetCrop" class="flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200" title="Resetar Corte">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Resetar
+            </button>
+          </div>
+          <div>
+            <div class="grid grid-cols-2 gap-2" id="presetButtons">
+              <button data-preset="livre" class="preset-btn col-span-2 py-2 px-3 text-[12px] rounded-md font-medium transition-colors bg-transparent border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">livre</button>
+              <button data-preset="a4" class="preset-btn py-2 px-3 text-[12px] rounded-md font-medium transition-colors bg-blue-50 dark:bg-blue-900/30 border border-blue-500 text-blue-800 dark:text-blue-300">A4</button>
+              <button data-preset="a3" class="preset-btn py-2 px-3 text-[12px] rounded-md font-medium transition-colors bg-transparent border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">A3</button>
+              <button data-preset="oficio" class="preset-btn py-2 px-3 text-[12px] rounded-md font-medium transition-colors bg-transparent border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">Ofício</button>
+              <button data-preset="1x1" class="preset-btn py-2 px-3 text-[12px] rounded-md font-medium transition-colors bg-transparent border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">1x1 Quadrado</button>
+            </div>
+          </div>
 
-        // ========== Batch Crop Modal ==========
-        function enterBatchCropMode(ratio) {
-            batchCropState.ratio = ratio;
-            batchCropState.ratioValue = CROP_RATIOS[ratio];
-            batchCropState.currentIndex = 0;
-            batchCropState.crops = images.map(img => ({
-                rect: null, // will be initialized per image
-                applied: false
-            }));
-            batchCropRatioLabel.textContent = `Proporção: ${CROP_RATIO_LABELS[ratio] || 'Livre'}`;
-            batchRatioDisplay.textContent = CROP_RATIO_LABELS[ratio]?.toLowerCase() || 'livre';
-            batchTotalIdx.textContent = images.length;
-            batchTotalCount.textContent = images.length;
-            updateBatchProgress();
-            renderBatchThumbs();
-            batchCropModal.classList.add('active');
-            loadBatchCropImage(0);
-        }
-        function closeBatchCropModal() {
-            batchCropModal.classList.remove('active');
-            if (batchCropState._cleanup) batchCropState._cleanup();
-        }
-        function renderBatchThumbs() {
-            batchThumbList.innerHTML = '';
-            images.forEach((img, idx) => {
-                const item = document.createElement('div');
-                item.className = 'batch-thumb-item' + (idx===batchCropState.currentIndex?' active':'');
-                item.onclick = () => batchCropNavigateTo(idx);
-                // Usando miniatura para economizar RAM
-                item.innerHTML = `
-                    <img class="thumb-mini" src="${img.thumbUrl || img.dataUrl}" alt="${img.name}" loading="lazy">
-                    <div class="thumb-info">
-                        <div class="thumb-name" title="${img.name}">${img.name}</div>
-                        <div class="thumb-status">
-                            ${batchCropState.crops[idx].applied ? '<span class="material-symbols-rounded">check_circle</span> Ajustado' : '<span class="material-symbols-rounded">pending</span> Pendente'}
-                        </div>
-                    </div>
-                `;
-                batchThumbList.appendChild(item);
-            });
-        }
-        function batchCropNavigateTo(index) {
-            if (batchCropState.currentIndex === index) return;
-            saveCurrentBatchCrop();
-            batchCropState.currentIndex = index;
-            renderBatchThumbs();
-            loadBatchCropImage(index);
-        }
-        function batchCropNavigate(delta) {
-            const newIndex = batchCropState.currentIndex + delta;
-            if (newIndex >= 0 && newIndex < images.length) batchCropNavigateTo(newIndex);
-        }
-        function loadBatchCropImage(index) {
-            const img = batchCropState.previewImgObj; // Reciclando instância de imagem
-            img.onload = () => {
-                batchCropState.canvas = batchCropCanvas;
-                batchCropState.ctx = batchCropCanvas.getContext('2d');
-                batchCropState.img = img;
-                const maxW = window.innerWidth > 900 ? 800 : window.innerWidth * 0.85;
-                const maxH = 500;
-                const scale = Math.min(maxW / img.width, maxH / img.height, 1);
-                batchCropState.scale = scale;
-                batchCropCanvas.width = img.width * scale;
-                batchCropCanvas.height = img.height * scale;
-                
-                if (!batchCropState.crops[index].rect) {
-                    const padding = 30 * scale;
-                    let w = batchCropCanvas.width - padding*2, h = batchCropCanvas.height - padding*2;
-                    if (batchCropState.ratioValue) {
-                        if (w/h > batchCropState.ratioValue) w = h * batchCropState.ratioValue;
-                        else h = w / batchCropState.ratioValue;
-                    }
-                    batchCropState.crops[index].rect = {
-                        x: (batchCropCanvas.width - w)/2,
-                        y: (batchCropCanvas.height - h)/2,
-                        w, h
-                    };
-                }
-                drawBatchCropCanvas();
-                setupBatchCropEvents();
-                batchCurrentIdx.textContent = index + 1;
-                batchPrevBtn.disabled = index === 0;
-                batchNextBtn.disabled = index === images.length - 1;
-                
-                const allApplied = batchCropState.crops.every(c => c.applied);
-                confirmBatchBtn.disabled = !allApplied;
-            };
-            img.src = images[index].dataUrl;
-        }
-        function drawBatchCropCanvas() {
-            const { ctx, canvas, img, scale } = batchCropState;
-            const crop = batchCropState.crops[batchCropState.currentIndex];
-            if (!ctx || !img || !crop.rect) return;
-            const rect = crop.rect;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
-            ctx.drawImage(img, rect.x/scale, rect.y/scale, rect.w/scale, rect.h/scale, rect.x, rect.y, rect.w, rect.h);
-            
-            ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; 
-            ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-            
-            const handleSize = 12; ctx.fillStyle = '#6750A4'; ctx.globalAlpha = 1;
-            [[rect.x,rect.y],[rect.x+rect.w,rect.y],[rect.x,rect.y+rect.h],[rect.x+rect.w,rect.y+rect.h]].forEach(([x,y]) => {
-                ctx.beginPath(); ctx.arc(x, y, handleSize/2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-            });
-        }
-        function setupBatchCropEvents() {
-            const canvas = batchCropCanvas;
-            const getPos = (e) => { const rect = canvas.getBoundingClientRect(); return { x: (e.clientX||e.touches?.[0]?.clientX)-rect.left, y: (e.clientY||e.touches?.[0]?.clientY)-rect.top }; };
-            const getHandle = (x,y) => {
-                const rect = batchCropState.crops[batchCropState.currentIndex].rect; if (!rect) return null;
-                const hs = 30; // HITBOX AUMENTADA
-                const handles = [{n:'nw',x:rect.x,y:rect.y},{n:'ne',x:rect.x+rect.w,y:rect.y},{n:'sw',x:rect.x,y:rect.y+rect.h},{n:'se',x:rect.x+rect.w,y:rect.y+rect.h}];
-                for (const h of handles) if (Math.abs(x-h.x)<hs && Math.abs(y-h.y)<hs) return h.n; return null;
-            };
-            const constrainRect = (rect) => {
-                const canvasW = batchCropCanvas.width, canvasH = batchCropCanvas.height;
-                let { x, y, w, h } = rect;
-                if (x<0){w+=x;x=0;} if (y<0){h+=y;y=0;} if (x+w>canvasW)w=canvasW-x; if (y+h>canvasH)h=canvasH-y;
-                if (batchCropState.ratioValue) {
-                    const ratio = batchCropState.ratioValue;
-                    if (w/h > ratio) w = h * ratio; else h = w / ratio;
-                    if (x+w > canvasW) { w = canvasW - x; h = w / ratio; }
-                    if (y+h > canvasH) { h = canvasH - y; w = h * ratio; }
-                }
-                return { x, y, w: Math.max(40,w), h: Math.max(40,h) };
-            };
-            let isDragging = false, isResizing = false, resizeHandle = null, startX, startY, startRect;
-            const onDown = (e) => {
-                e.preventDefault(); const {x,y} = getPos(e); const crop = batchCropState.crops[batchCropState.currentIndex];
-                const handle = getHandle(x,y);
-                if (handle) { isResizing=true; resizeHandle=handle; }
-                else if (x>=crop.rect.x && x<=crop.rect.x+crop.rect.w && y>=crop.rect.y && y<=crop.rect.y+crop.rect.h) { isDragging=true; }
-                startX=x; startY=y; startRect={...crop.rect};
-            };
-            const onMove = (e) => {
-                if (!isDragging && !isResizing) return; e.preventDefault();
-                const {x,y} = getPos(e); const dx=x-startX, dy=y-startY; const crop = batchCropState.crops[batchCropState.currentIndex];
-                let rect = {...startRect};
-                if (isDragging) { rect.x+=dx; rect.y+=dy; }
-                else if (isResizing) {
-                    if (resizeHandle.includes('e')) rect.w=Math.max(40,rect.w+dx); if (resizeHandle.includes('s')) rect.h=Math.max(40,rect.h+dy);
-                    if (resizeHandle.includes('w')) { rect.x+=dx; rect.w=Math.max(40,rect.w-dx); } if (resizeHandle.includes('n')) { rect.y+=dy; rect.h=Math.max(40,rect.h-dy); }
-                }
-                crop.rect = constrainRect(rect);
-                drawBatchCropCanvas();
-                crop.applied = false;
-                renderBatchThumbs();
-                confirmBatchBtn.disabled = true;
-            };
-            const onUp = () => { isDragging=false; isResizing=false; resizeHandle=null; };
-            canvas.addEventListener('mousedown', onDown); canvas.addEventListener('mousemove', onMove); canvas.addEventListener('mouseup', onUp); canvas.addEventListener('mouseleave', onUp);
-            canvas.addEventListener('touchstart', onDown, {passive:false}); canvas.addEventListener('touchmove', onMove, {passive:false}); canvas.addEventListener('touchend', onUp);
-            batchCropState._cleanup = () => {
-                canvas.removeEventListener('mousedown',onDown); canvas.removeEventListener('mousemove',onMove); canvas.removeEventListener('mouseup',onUp); canvas.removeEventListener('mouseleave',onUp);
-                canvas.removeEventListener('touchstart',onDown); canvas.removeEventListener('touchmove',onMove); canvas.removeEventListener('touchend',onUp);
-            };
-        }
-        function saveCurrentBatchCrop() {
-            const crop = batchCropState.crops[batchCropState.currentIndex];
-            if (crop.rect) {
-                crop.applied = true;
-                updateBatchProgress();
-            }
-        }
-        function updateBatchProgress() {
-            const applied = batchCropState.crops.filter(c => c.applied).length;
-            batchProgressCount.textContent = applied;
-        }
+          <div id="orientationControls">
+            <span class="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3 block">Orientação</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnPortrait" class="py-2 px-3 text-[12px] rounded-md font-medium transition-colors bg-blue-50 dark:bg-blue-900/30 border border-blue-500 text-blue-800 dark:text-blue-300">
+                Retrato
+              </button>
+              <button id="btnLandscape" class="py-2 px-3 text-[12px] rounded-md font-medium transition-colors bg-transparent border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800">
+                Paisagem
+              </button>
+            </div>
+          </div>
 
-        // ========== OTIMIZAÇÃO: Processamento Assíncrono em Fila ==========
-        async function confirmAllBatchCrops() {
-            saveCurrentBatchCrop();
-            
-            const dialog = document.getElementById('progressDialog');
-            const fill = document.getElementById('progressFill');
-            const text = document.getElementById('progressText');
-            dialog.classList.add('active');
+          <div class="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="chkApplyAll" class="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 dark:bg-slate-800">
+              <span class="text-[13px] font-medium text-slate-700 dark:text-slate-300">Aplicar em todas as imagens</span>
+            </label>
 
-            // Fila assíncrona - Impede que o navegador trave e zere a RAM
-            for (let i = 0; i < images.length; i++) {
-                const imgObj = images[i];
-                const crop = batchCropState.crops[i];
+            <button id="btnConfirmCrop" class="w-full py-2.5 bg-slate-800 dark:bg-blue-600 text-white font-semibold rounded-md hover:bg-slate-900 dark:hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-[14px]">
+              Confirmar Corte
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-                if (crop.rect && crop.applied) {
-                    fill.style.width = `${((i + 1) / images.length) * 100}%`;
-                    text.textContent = `Ajustando corte ${i + 1} de ${images.length}...`;
-
-                    await new Promise((resolve) => {
-                        const { rect, scale } = { rect: crop.rect, scale: batchCropState.scale };
-                        const cCanvas = document.createElement('canvas');
-                        const cCtx = cCanvas.getContext('2d');
-                        const srcImg = new Image();
-                        
-                        srcImg.onload = async () => {
-                            const maxW = window.innerWidth > 900 ? 800 : window.innerWidth * 0.85;
-                            const s = Math.min(maxW/srcImg.width, 500/srcImg.height, 1);
-                            const srcX = rect.x/s, srcY = rect.y/s, srcW = rect.w/s, srcH = rect.h/s;
-                            cCanvas.width = srcW; cCanvas.height = srcH;
-                            cCtx.drawImage(srcImg, srcX, srcY, srcW, srcH, 0, 0, srcW, srcH);
-                            
-                            const newCropDataUrl = cCanvas.toDataURL('image/jpeg', 0.90); 
-                            
-                            imgObj.crop = { 
-                                ratio: batchCropState.ratio !== 'free' ? batchCropState.ratio : null, 
-                                dataUrl: newCropDataUrl, 
-                                width: srcW, 
-                                height: srcH 
-                            };
-                            
-                            imgObj.thumbUrl = await generateThumb(newCropDataUrl);
-                            resolve(); 
-                        };
-                        srcImg.src = imgObj.dataUrl;
-                    });
-                }
-            }
-
-            dialog.classList.remove('active');
-            renderPreview();
-            closeBatchCropModal();
-            showSnackbar(`Corte aplicado em ${images.length} imagens!`);
-        }
-
-        function cancelBatchCrop() {
-            closeBatchCropModal();
-            showSnackbar('Ajustes de corte cancelados');
-        }
-
-        // ========== PDF Generation ==========
-        const PAGE_SIZES = { a4:[210,297], a3:[297,420], a5:[148,210], letter:[215.9,279.4], legal:[215.9,355.6], tabloid:[279.4,431.8] };
-        async function generatePDF() {
-            if (images.length === 0) return;
-            const { jsPDF } = window.jspdf;
-            const pageSizeKey = pageSizeSelect.value;
-            const margin = parseFloat(marginInput.value) || 0;
-            const fitMode = fitModeSelect.value;
-            const [pageW, pageH] = PAGE_SIZES[pageSizeKey];
-            const orient = orientation==='landscape' ? [Math.max(pageW,pageH), Math.min(pageW,pageH)] : [Math.min(pageW,pageH), Math.max(pageW,pageH)];
-            const pdfW = orient[0], pdfH = orient[1];
-            progressDialog.classList.add('active'); progressFill.style.width='0%'; progressText.textContent='Preparando imagens...'; await sleep(100);
-            let doc = null;
-            for (let i=0; i<images.length; i++) {
-                const pct = ((i+1)/images.length*100).toFixed(0); progressFill.style.width=pct+'%';
-                progressText.textContent=`Processando imagem ${i+1} de ${images.length}...`; await sleep(50);
-                const imgData = images[i].crop?.dataUrl || images[i].dataUrl;
-                const imgDims = await getImageDimensions(imgData);
-                if (i===0) doc = new jsPDF({ orientation: orientation==='landscape'?'landscape':'portrait', unit:'mm', format:pageSizeKey });
-                else doc.addPage(pageSizeKey, orientation);
-                const availW = pdfW - margin*2, availH = pdfH - margin*2;
-                let drawW, drawH, drawX, drawY;
-                let finalW = imgDims.w, finalH = imgDims.h;
-                if (images[i].crop?.ratio && images[i].crop?.applyRatio && !images[i].crop?.dataUrl) {
-                    const ratio = CROP_RATIOS[images[i].crop.ratio];
-                    if (ratio) { if (imgDims.w/imgDims.h > ratio) { finalW=imgDims.h*ratio; finalH=imgDims.h; } else { finalW=imgDims.w; finalH=imgDims.w/ratio; } }
-                }
-                switch (fitMode) {
-                    case 'fit-page': { const scale=Math.min(availW/finalW, availH/finalH); drawW=finalW*scale; drawH=finalH*scale; drawX=margin+(availW-drawW)/2; drawY=margin+(availH-drawH)/2; break; }
-                    case 'fit-width': { drawW=availW; drawH=(availW/finalW)*finalH; drawX=margin; drawY=margin+(availH-drawH)/2; break; }
-                    case 'fit-height': { drawH=availH; drawW=(availH/finalH)*finalW; drawX=margin+(availW-drawW)/2; drawY=margin; break; }
-                    case 'original': { const pxToMm=25.4/96; drawW=finalW*pxToMm; drawH=finalH*pxToMm; drawX=margin+(availW-drawW)/2; drawY=margin+(availH-drawH)/2; break; }
-                }
-                const format = imgData.includes('png') ? 'PNG' : 'JPEG';
-                doc.addImage(imgData, format, drawX, drawY, drawW, drawH);
-            }
-            progressText.textContent='Salvando arquivo...'; await sleep(200);
-            doc.save(`imagens_${Date.now()}.pdf`);
-            progressDialog.classList.remove('active'); showSnackbar('PDF gerado com sucesso!');
-        }
-        function getImageDimensions(dataUrl) { return new Promise(resolve => { const img=new Image(); img.onload=()=>resolve({w:img.naturalWidth,h:img.naturalHeight}); img.src=dataUrl; }); }
-        function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
-
-        // Close modals on backdrop click
-        cropModal.addEventListener('click', e => { if (e.target===cropModal) closeCropModal(); });
-        batchCropModal.addEventListener('click', e => { if (e.target===batchCropModal) closeBatchCropModal(); });
-        progressDialog.addEventListener('click', e => { if (e.target===progressDialog) progressDialog.classList.remove('active'); });
-    </script>
+  <!-- External Libraries -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+  
+  <!-- Main Script -->
+  <script src="script.js"></script>
 </body>
 </html>
